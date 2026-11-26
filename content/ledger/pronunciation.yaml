@@ -1,0 +1,25 @@
+id: pronunciation
+area: pronunciation
+module: basics-pronunciation
+claims:
+- claim: 'Vowels: five vowel letters but seven vowel sounds; e and o each have a closed and an open sound; the closed/open contrast exists only in stressed syllables (unstressed e and o are close-mid) and is lost or changed in some regional varieties (Palermo, Piedmont). Stress is lexical: the second-to-last syllable is the most common, the third-to-last also occurs. Final stressed open o is rare (però, ciò)'
+  source: https://en.wikipedia.org/wiki/Italian_phonology
+  verified: '2026-10-29'
+- claim: 'Comparison sounds and examples: a = ah as in father (cane), i = ee as in meet (vita), u = oo as in boot (uva), closed e = ay as in bait (vedi), open e = eh as in bet (era), closed o = oh as in boat (sole), open o = aw as in law (modo); say the pure vowel, not the English diphthong; stress is normally on the second-to-last syllable, written with an accent when it is the last (la città), and can be on the third-to-last (America, telefono)'
+  source: https://www.ielanguages.com/italian-pronunciation.html
+  verified: '2026-10-29'
+- claim: 'CONFLICT, not followed: the same learner page says stressed e and o are always closed and unstressed ones always open. Wikipedia says the opposite (the contrast exists only in stressed syllables; unstressed vowels are close-mid), so the module says only that the open/closed sounds are heard in stressed syllables and vary by region'
+  source: https://en.wikipedia.org/wiki/Italian_phonology
+  verified: '2026-10-29'
+- claim: 'Written accents: the acute is generally mandatory only to mark stress on a word-final vowel, and only e takes it commonly; the grave appears on a, e, i, o, u; accents on monosyllables are rare but written in più, può (i or u before another vowel) and to avoid ambiguity (là, lì against la, li); the letter h is silent'
+  source: https://en.wikipedia.org/wiki/Italian_orthography
+  verified: '2026-10-29'
+- claim: 'Second source for accents: only vowels take accents, any final vowel can take a grave but only e an acute (caffè, perché, venerdì, però, virtù); the grave indicates an open sound and the acute a closed sound'
+  source: https://italianpod101.com/italian-accents
+  verified: '2026-10-29'
+- claim: 'When the last syllable is stressed the final vowel usually takes a grave accent (città, caffè); the acute is rare and perché is the common example; Italian is phonetic enough to sound out letter by letter, and stress is the harder part'
+  source: https://franoi.com/?p=20954
+  verified: '2026-10-29'
+- claim: 'Not individually sourced: the stress-syllable splits shown in capitals (pa-RO-la, a-MI-co, i-ta-LIA-no, te-LE-fo-no, a-ME-ri-ca) follow the sourced rules; the advice to learn stress before the open/closed sound is the author''s judgement; the audio is your phone''s own Italian voice, which may use a regional pronunciation. Worth a native-speaker read (task P01)'
+  source: https://www.ielanguages.com/italian-pronunciation.html
+  verified: '2026-10-29'

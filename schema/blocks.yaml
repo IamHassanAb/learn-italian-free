@@ -6,7 +6,7 @@ part_types:
   text:         {required: [text],   optional: [title, small, blank_lines]}
   bullets:      {required: [items],  optional: [title, blank_lines]}
   dialogue:     {required: [lines],  optional: [title]}
-  table:        {required: [rows],   optional: [title, columns, header, blank_lines]}
+  table:        {required: [rows],   optional: [title, columns, header, blank_lines, speak_col]}   # speak_col: index of a column to read aloud in the app (no flashcards)
   vocab:        {required: [items],  optional: [title, header]}           # items: {id, it, en}
   phrases:      {required: [items],  optional: [title]}                   # items: {id, it, en, example?}
   lookup-row:   {required: [when, answer], optional: []}                  # grouped into one table per module

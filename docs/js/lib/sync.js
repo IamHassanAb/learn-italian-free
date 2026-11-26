@@ -63,11 +63,17 @@ export function createSync({ config, store, storage, fetchImpl = (...a) => fetch
     return { got, next };
   }
 
+  // The database refuses a batch whose rows do not all carry the same columns ("All object keys must match"),
+  // for example a deleted log line next to a new one. So rows are sent grouped by the columns they have.
+  const columns = (r) => Object.keys(r).filter((k) => r[k] !== undefined).sort().join();
+  const byColumns = (rows) => [...rows.reduce((m, r) => m.set(columns(r), [...(m.get(columns(r)) || []), r]), new Map()).values()];
+
   async function push(rowsByTable) {
     for (const [table, rows] of Object.entries(rowsByTable)) {
       const kind = KINDS.find((k) => TABLE[k] === table);
-      for (let i = 0; i < rows.length; i += BATCH)
-        await rest("POST", `${table}?on_conflict=${CONFLICT[kind]}`, rows.slice(i, i + BATCH).map((r) => ({ ...r, user_id: session.user_id })), { Prefer: "resolution=merge-duplicates,return=minimal" });
+      for (const group of byColumns(rows))
+        for (let i = 0; i < group.length; i += BATCH)
+          await rest("POST", `${table}?on_conflict=${CONFLICT[kind]}`, group.slice(i, i + BATCH).map((r) => ({ ...r, user_id: session.user_id })), { Prefer: "resolution=merge-duplicates,return=minimal" });
     }
   }
 

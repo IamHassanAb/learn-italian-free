@@ -2,11 +2,14 @@ id: M14
 stage: M
 title: 'New module basics-pronunciation: vowels and stress'
 size: S
-status: todo
+status: done
 depends_on:
 - A6
-change: 'Source: ime-mini-course lesson 3 (see plan/notes/ime-mini-course-mapping.md). Five pure vowels, open vs closed
-  e/o (not critical), stress on penultimate, accent opens the vowel.'
+change: 'Source: ime-mini-course lesson 3 (see plan/notes/ime-mini-course-mapping.md). Five pure vowels, open vs
+  closed e/o (not critical), stress on penultimate, accent opens the vowel. Built as basics-pronunciation (intro,
+  vowels, stress, accents): own wording, play buttons on the Library page (no flashcards: tables now accept a speak_col),
+  a link to the lesson at 32:33. Ledger records a conflict between two sources about open and closed e/o and which
+  one was followed.'
 done_when:
 - Italian examples checked against a second source; claim added to content/ledger/; lint passes
 touches:

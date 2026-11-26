@@ -59,7 +59,7 @@ export function renderPart(ctx, p) {
     case "text": out.push(h("p", { class: p.small ? "muted small" : "" }, inline(p.text, ctx.resources))); break;
     case "bullets": out.push(h("ul", null, p.items.map(i => h("li", null, inline(i, ctx.resources))))); break;
     case "dialogue": out.push(h("div", null, p.lines.map(l => { const x = parseLine(l); return h("div", { class: "line" }, h("span", { class: "who" }, x.who || ""), h("span", { class: "txt" }, inline(x.text, ctx.resources)), speakBtn(ctx, x.text)); }))); break;
-    case "table": out.push(table(ctx, p.columns, p.rows)); break;
+    case "table": out.push(table(ctx, p.columns, p.rows, Number.isInteger(p.speak_col) ? p.speak_col : -1)); break;
     case "vocab": {
       if (!p.items.some((i) => i.swatch || i.forms || i.group)) { out.push(table(ctx, p.header === false ? null : ["Italiano", "English"], p.items.map(i => [withArticle(i), i.en]), 0)); break; }
       // words with a colour sample and/or their other forms (feminine, plural)

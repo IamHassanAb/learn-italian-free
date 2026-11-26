@@ -30,8 +30,8 @@ export function rowFor(kind, key, state, at) {
   }
   if (kind === "gaps") {
     const g = state.gaps.find((x) => x.id === key);
-    if (!g) {                                    // deleted here: send a marker, without the text
-      return (state.gapsDeleted || []).includes(key) ? { id: key, italian: "-", english: "-", deleted_at: at, source: "manual", ...cu } : null;
+    if (!g) {                                    // deleted here: send a marker, and wipe everything that was typed
+      return (state.gapsDeleted || []).includes(key) ? { id: key, italian: "-", english: "-", situation: null, kind: null, note: null, grammar_tag: null, source: "manual", provider: null, checked: false, deleted_at: at, own_sentences: [], ...cu } : null;
     }
     return { id: g.id, italian: g.it, english: g.en, situation: g.ctx || null, kind: g.kind || null, note: g.note || null, grammar_tag: g.tag || null, source: g.src === "translate" ? "translate" : "manual", provider: g.provider || null, checked: !!g.checked, created_on: g.created, deleted_at: null, own_sentences: g.mine || [], ...cu };
   }

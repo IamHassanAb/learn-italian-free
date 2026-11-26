@@ -1,0 +1,31 @@
+id: basics-pronunciation.stress
+type: table
+title: Where the stress goes
+speak_col: 1
+header: true
+columns:
+- Rule
+- Say it
+- Stress on
+rows:
+- - 'Most words: the second-to-last syllable'
+  - parola
+  - pa-RO-la
+- - 'Most words: the second-to-last syllable'
+  - amico
+  - a-MI-co
+- - 'Most words: the second-to-last syllable'
+  - italiano
+  - i-ta-LIA-no
+- - 'Some words: the third-to-last syllable'
+  - telefono
+  - te-LE-fo-no
+- - 'Some words: the third-to-last syllable'
+  - America
+  - a-ME-ri-ca
+- - A written accent marks stress on the last syllable
+  - città
+  - cit-TÀ
+- - A written accent marks stress on the last syllable
+  - caffè
+  - caf-FÈ

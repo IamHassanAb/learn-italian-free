@@ -1,0 +1,38 @@
+id: basics-pronunciation.vowels
+type: table
+title: The five vowels
+speak_col: 3
+columns:
+- Letter
+- Sound
+- Like in English
+- Say it
+rows:
+- - a
+  - ah
+  - father
+  - cane
+- - i
+  - ee
+  - meet
+  - vita
+- - u
+  - oo
+  - boot
+  - uva
+- - e (closed)
+  - ay, but short and without a glide
+  - bait
+  - vedi
+- - e (open)
+  - eh
+  - bet
+  - era
+- - o (closed)
+  - oh, but short and without a glide
+  - boat
+  - sole
+- - o (open)
+  - aw
+  - law
+  - modo
