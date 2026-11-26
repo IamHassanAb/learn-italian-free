@@ -123,6 +123,15 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].text, "Ieri ho chiesto dov'è la farmacia."); assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].checked, true);
     assert.equal(state.gaps.some((x) => x.id === gone.id), false); assert.ok(state.gapsDeleted.includes(gone.id));
   });
+  await step("deleting a line wipes the note, situation and your sentences from the cloud copy", async () => {
+    const { rowFor } = await import(pathToFileURL(join(root, "app/js/lib/rows.js")).href);
+    await asUser(db, A, () => db.query(`insert into public.italiano_log_entries (user_id, id, italian, english, situation, kind, note, own_sentences, client_updated_at) values ('${A}', 'wipe', 'a', 'b', 'shop', 'heard', 'private', '[{"id":"s1","text":"mine"}]', '2026-10-19T10:00:00Z')`));
+    const marker = rowFor("gaps", "wipe", { gaps: [], gapsDeleted: ["wipe"] }, "2026-10-19T11:00:00.000Z");
+    const cols = ["user_id", ...Object.keys(marker)], vals = [A, ...Object.entries(marker).map(([k, v]) => (k === "own_sentences" ? JSON.stringify(v) : v))];
+    await asUser(db, A, () => db.query(`insert into public.italiano_log_entries (${cols.join(", ")}) values (${cols.map((_, i) => "$" + (i + 1)).join(", ")}) on conflict (user_id, id) do update set ${cols.slice(2).map((c) => `${c} = excluded.${c}`).join(", ")}`, vals));
+    const r = (await asUser(db, A, () => db.query("select italian, situation, kind, note, own_sentences, deleted_at is not null gone from public.italiano_log_entries where id = 'wipe'"))).rows[0];
+    assert.deepEqual([r.italian, r.situation, r.kind, r.note, r.own_sentences, r.gone], ["-", null, null, null, [], true]);
+  });
   await step("a project that ran version 2 gets the new column by running schema.sql again, and keeps its rows", async () => {
     await db.exec("alter table public.italiano_log_entries drop constraint if exists italiano_log_entries_own_sentences_check; alter table public.italiano_log_entries drop column own_sentences");
     const before = (await db.query("select count(*)::int n from public.italiano_log_entries")).rows[0].n;

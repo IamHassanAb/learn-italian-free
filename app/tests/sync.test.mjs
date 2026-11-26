@@ -38,6 +38,8 @@ function fakeSupabase({ users = { "me@example.com": "secret" }, legacy = null, s
         return json(206, mine.slice(range[0], range[1] + 1));
       }
       if (opts.method === "POST") {
+        // PostgREST refuses a batch whose rows do not all have the same columns (a value of undefined is not sent at all)
+        if (new Set(body.map((r) => Object.keys(r).sort().join())).size > 1) return json(400, { code: "PGRST102", message: "All object keys must match" });
         for (const r of body) {
           if (r.user_id !== uid) return json(403, { message: "RLS violation" });
           const key = TABLES[name].map((c) => r[c]).join("|"), old = t.get(key);
@@ -121,6 +123,21 @@ test("a deleted log line stays deleted on every device", async () => {
   assert.equal(B.store.state.gaps.length, 1); A.store.removeGap(g.id); await A.sync.syncNow(); await B.sync.syncNow();
   assert.equal(B.store.state.gaps.length, 0); assert.equal(sb.all("italiano_log_entries")[0].italian, "-");           // the text is gone from the cloud too
   await A.sync.syncNow(); await B.sync.syncNow(); assert.equal(A.store.state.gaps.length + B.store.state.gaps.length, 0);
+});
+test("a deleted line and new lines upload in the same sync (the database needs every batch to have the same columns)", async () => {
+  const sb = fakeSupabase(), A = device(sb); await A.sync.signIn("me@example.com", "secret");
+  const old = A.store.addGap({ it: "test sync", en: "test", ctx: "café", note: "private note", kind: "heard", src: "manual" }); A.store.addOwnSentence(old.id, "Una frase mia."); await A.sync.syncNow();
+  A.store.removeGap(old.id); A.store.addGap({ it: "uno", en: "one", src: "manual" }); A.store.addGap({ it: "due", en: "two", ctx: "shop", src: "translate", checked: false });
+  const r = await A.sync.syncNow(); assert.equal(r.ok, true, r.message); assert.equal(A.store.hasDirty(), false);
+  const rows = sb.all("italiano_log_entries"), gone = rows.find((x) => x.id === old.id);
+  assert.equal(rows.length, 3); assert.ok(gone.deleted_at);
+  // deleting wipes everything you typed from the cloud copy, not just the two sentences
+  assert.deepEqual([gone.italian, gone.english, gone.situation, gone.note, gone.kind, gone.grammar_tag, gone.own_sentences], ["-", "-", null, null, null, null, []]);
+});
+test("rows with a missing value never break a batch", async () => {
+  const sb = fakeSupabase(), A = device(sb); await A.sync.signIn("me@example.com", "secret");
+  A.store.addGap({ it: "senza data", en: "no date", src: "manual", created: undefined }); A.store.addGap({ it: "con data", en: "dated", src: "manual" });
+  const r = await A.sync.syncNow(); assert.equal(r.ok, true, r.message); assert.equal(sb.all("italiano_log_entries").length, 2);
 });
 test("the old single-JSON copy is imported once, then left alone", async () => {
   const legacy = { v: 1, cards: { old1: { box: 2, due: "2026-10-12", reps: 2, lapses: 0, last: "2026-10-05" } }, daily: {}, gaps: [{ id: "gap.old", it: "vecchio", en: "old", created: "2026-10-01", updated: "2026-10-01T08:00:00.000Z", src: "manual" }], gapsDeleted: [], ratings: {}, drills: {} };
