@@ -2,6 +2,7 @@ import { installCard } from "./installcard.js";
 import { h, toast, mount } from "../ui.js";
 import { localDate } from "../lib/util.js";
 import { validateConfig, saveDeviceConfig, clearDeviceConfig, makeSetupPayload } from "../lib/syncconfig.js";
+import { CAP, CAP_CHOICES, NEW_PER_DAY, LADDER } from "../lib/srs.js";
 
 export function settingsView(ctx) {
   const { store } = ctx, s = store.state.settings, root = h("div", { class: "stack" });
@@ -62,7 +63,7 @@ export function settingsView(ctx) {
         h("button", { class: "btn ghost", type: "button", onClick: () => ctx.sync.signOut().then(() => toast("Signed out. Progress stays on this device.")) }, "Sign out")),
       h("div", { class: "stack" }, h("button", { class: "btn", type: "button", onClick: copyLink }, "Copy setup link for another device"), h("div", { id: "setup-link-slot" }),
         h("p", { class: "muted small" }, "The link carries your project address and publishable key, never your password. Send it only to yourself.")),
-      h("p", { class: "muted small" }, "Voice, theme, hand and translator settings stay on each device. New cards per day, direction and chosen decks follow you."), forget);
+      h("p", { class: "muted small" }, "Voice, theme, hand and translator settings stay on each device. Cards per day, direction and chosen decks follow you."), forget);
   }
 
   function paint() {
@@ -70,7 +71,8 @@ export function settingsView(ctx) {
     mount(root, 
       h("div", null, h("p", { class: "eyebrow" }, "Settings"), h("h1", null, "Settings")),
       h("section", { class: "card stack" }, h("h2", null, "Study"),
-        select("set-new", "New cards per day", s.newPerDay, [5, 10, 15, 20, 30].map(n => [n, String(n)]), v => store.setting("newPerDay", +v)),
+        select("set-cap", "Cards per day", s.perDay || CAP, CAP_CHOICES.map(n => [n, String(n)]), v => store.setting("perDay", +v)),
+        h("p", { class: "muted small" }, `Up to ${NEW_PER_DAY} of them can be new, when there is room. A card you keep getting right comes back after ${LADDER.slice(1).join(", ")} days, then counts as learned.`),
         select("set-dir", "Flashcard direction", s.direction, [["en-it", "English → Italian (say it)"], ["it-en", "Italian → English"], ["mixed", "Mixed"]], v => store.setting("direction", v)),
         select("set-cloze", "Your logged sentences as fill-in-the-blank", s.cloze || "sometimes", [["sometimes", "Sometimes (about half the cards)"], ["always", "Always"], ["off", "Never"]], v => store.setting("cloze", v)),
         h("label", { class: "check" }, h("input", { type: "checkbox", id: "set-auto", checked: s.autoSpeak !== false, onChange: (e) => store.setting("autoSpeak", e.target.checked) }), "Play the Italian when I reveal a card")),

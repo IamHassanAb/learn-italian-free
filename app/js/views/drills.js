@@ -60,18 +60,18 @@ export function drillsView(ctx, params) {
       if (!q.choices) input.focus();
       if (isListen) setTimeout(() => ctx.speech.speak(q.speak, ctx.store.state.settings.rate), 150);
     }
-    // Missed words go back to the start of the flashcard ladder, due today.
+    // Missed words go back to the start of the flashcard path and wait in Review (reps at least 1: they have been seen).
     function requeue(list) {
       const ids = [...new Set(list.filter((q) => q.card).map((q) => q.card))];
-      for (const id of ids) { const st = ctx.store.card(id) || { box: 0, reps: 0, lapses: 0 }; ctx.store.setCard(id, { ...st, box: 0, due: today, lapses: (st.lapses || 0) + (st.reps ? 1 : 0) }); }
-      toast(`${ids.length} word${ids.length === 1 ? "" : "s"} due in Review today.`);
+      for (const id of ids) { const st = ctx.store.card(id) || { box: 0, reps: 0, lapses: 0 }; ctx.store.setCard(id, { ...st, box: 0, due: today, reps: Math.max(1, st.reps || 0), lapses: (st.lapses || 0) + (st.reps ? 1 : 0) }); }
+      toast(`${ids.length} word${ids.length === 1 ? "" : "s"} will come back in Review.`);
     }
     function done() {
       ctx.store.addDrill(today, id, correct, qs.length);
       mount(root, 
         h("div", null, h("p", { class: "eyebrow" }, DRILLS[id].title), h("h1", null, `${correct} / ${qs.length}`)),
         mistakes.length ? h("section", { class: "card stack" }, h("h2", null, "Worth another look"), h("ul", null, mistakes.map(q => h("li", null, `${q.prompt} → ${q.show}`))),
-          mistakes.some((q) => q.card) ? h("button", { class: "btn", type: "button", onClick: (e) => { requeue(mistakes); e.target.disabled = true; } }, "Put the missed words in today's review") : null) : h("p", { class: "ok" }, "Perfect round."),
+          mistakes.some((q) => q.card) ? h("button", { class: "btn", type: "button", onClick: (e) => { requeue(mistakes); e.target.disabled = true; } }, "Put the missed words back into review") : null) : h("p", { class: "ok" }, "Perfect round."),
         h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onClick: () => run(id, opt) }, "Again"), h("button", { class: "btn", type: "button", onClick: menu }, "All drills")));
     }
     step();

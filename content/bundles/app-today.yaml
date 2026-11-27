@@ -15,7 +15,7 @@ blocks:
 - id: speak
   title: Speak out loud
   minutes: 10
-  text: Review your due cards out loud, then play one scenario. Say it badly; that is the point.
+  text: Say today's cards out loud, then play one scenario. Say it badly; that is the point.
   actions:
   - review
   - drills

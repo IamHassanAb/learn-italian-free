@@ -28,7 +28,7 @@ Everything linked is free to use. Some sites also sell apps or courses; they are
 Links were opened and checked on the date recorded in each file in `content/resources/`. Links rot, so tell us if one breaks.
 
 ## The app (works on your phone, offline)
-A small study app lives in `docs/` and is published with GitHub Pages: a daily 30-minute plan, flashcards with spaced repetition,
+A small study app lives in `docs/` and is published with GitHub Pages: a daily plan, ten flashcards a day with spaced repetition (new ones are shown before they are asked, and you can choose 5 to 20),
 number/time/date drills, role-play scenarios, and a **Translate & log** screen: translate while you talk, then save the line (with the situation and any correction) to a conversation log that becomes flashcards. The log also shows which grammar topics keep coming up, turns your sentences into fill-in-the-blank cards, and has a short Write session where you make a sentence of your own with each line. It installs to your home screen and works offline
 after the first visit. Your progress stays on your device (Settings has a backup you can move to another device).
 
@@ -62,7 +62,7 @@ Progress is stored on each device. To keep a phone and a laptop in step, the app
 4. For another device, tap "Copy setup link for another device" and open that link there (send it only to yourself). The link has the address and publishable key, never a password.
 **About the key.** A publishable key is only an identifier. What protects your data is row-level security, the sign-in with your password, and sign-ups being off.
 It cannot be hidden from your own browser, but it is not in the repo or the site, so nobody else sees it. If it ever leaks, create a new publishable key in the dashboard and disable the old one.
-Sync works row by row: each device downloads what changed in the cloud, merges it in, and uploads only the rows it changed, so two devices can't overwrite each other's work. The newest review of each card wins, activity days are combined, and deleted log lines stay deleted. Only your study preferences (new cards per day, direction, chosen decks) follow you; voice, theme, hand and translator settings stay on each device. To move to a different Supabase project, run `supabase/schema.sql` there and enter its address and key in Settings: everything is uploaded to it. Details: `DATABASE-PLAN.md`.
+Sync works row by row: each device downloads what changed in the cloud, merges it in, and uploads only the rows it changed, so two devices can't overwrite each other's work. The newest review of each card wins, activity days are combined, and deleted log lines stay deleted. Only your study preferences (cards per day, direction, chosen decks) follow you; voice, theme, hand and translator settings stay on each device. To move to a different Supabase project, run `supabase/schema.sql` there and enter its address and key in Settings: everything is uploaded to it. Details: `DATABASE-PLAN.md`.
 Without any setup the sync section stays collapsed and the app works as before.
 
 ## Rebuild the PDFs (optional)

@@ -54,7 +54,7 @@ function moreView(c) {
       h("a", { class: "card block", href: "#/library", style: "text-decoration:none;color:inherit" }, h("h2", null, "Library"), h("p", { class: "muted small" }, "Cognates, grammar lookup, basics and the printable PDFs.")),
       h("a", { class: "card block", href: "#/drills", style: "text-decoration:none;color:inherit" }, h("h2", null, "Drills"), h("p", { class: "muted small" }, "Numbers, time, days, months and dates. Ten questions each.")),
       h("a", { class: "card block", href: "#/gaps", style: "text-decoration:none;color:inherit" }, h("h2", null, "Conversation log"), h("p", { class: "muted small" }, "Lines from real conversations, with corrections. They become flashcards.")),
-      h("a", { class: "card block", href: "#/settings", style: "text-decoration:none;color:inherit" }, h("h2", null, "Settings"), h("p", { class: "muted small" }, "New cards, voice, theme, backup."))));
+      h("a", { class: "card block", href: "#/settings", style: "text-decoration:none;color:inherit" }, h("h2", null, "Settings"), h("p", { class: "muted small" }, "Cards per day, voice, theme, backup."))));
 }
 
 function buildCtx(content, sync, syncInfo) {

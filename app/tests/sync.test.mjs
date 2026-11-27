@@ -97,9 +97,9 @@ test("an unchanged state uploads nothing", async () => {
   sb.log.length = 0; const r = await A.sync.syncNow(); assert.equal(r.pushed, 0); assert.equal(sb.log.filter((l) => l.startsWith("POST /rest")).length, 0);
 });
 test("settings never leave the device, only the study preferences do", async () => {
-  const sb = fakeSupabase(), A = device(sb); A.store.setting("rate", 0.6); A.store.setting("newPerDay", 17); await A.sync.signIn("me@example.com", "secret");
-  const prof = sb.all("italiano_profiles")[0]; assert.equal(prof.prefs.newPerDay, 17); assert.equal("rate" in prof.prefs, false);
-  const B = device(sb); await B.sync.signIn("me@example.com", "secret"); assert.equal(B.store.state.settings.newPerDay, 17); assert.equal(B.store.state.settings.rate, 0.9);
+  const sb = fakeSupabase(), A = device(sb); A.store.setting("rate", 0.6); A.store.setting("perDay", 15); await A.sync.signIn("me@example.com", "secret");
+  const prof = sb.all("italiano_profiles")[0]; assert.equal(prof.prefs.perDay, 15); assert.equal("rate" in prof.prefs, false);
+  const B = device(sb); await B.sync.signIn("me@example.com", "secret"); assert.equal(B.store.state.settings.perDay, 15); assert.equal(B.store.state.settings.rate, 0.9);
 });
 test("both devices edit at the same moment: neither loses work", async () => {
   const sb = fakeSupabase(), A = device(sb), B = device(sb); await A.sync.signIn("me@example.com", "secret"); await B.sync.signIn("me@example.com", "secret");

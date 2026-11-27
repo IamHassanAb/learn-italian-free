@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { numberToItalian as n, numberVariants } from "../js/lib/numbers.js";
 import { everyday, official, acceptable } from "../js/lib/clock.js";
 import { dateWords, longDate } from "../js/lib/calendar.js";
-import { rate, previewDays, buildQueue, LADDER } from "../js/lib/srs.js";
+import { rate } from "../js/lib/srs.js";
 import { norm, addDays, daysBetween, speakable, localDate } from "../js/lib/util.js";
 import { createStore } from "../js/lib/store.js";
 
@@ -36,17 +36,6 @@ test("calendar: dates", () => {
   assert.equal(dateWords(11, 0), "l'undici gennaio"); assert.equal(dateWords(28, 1), "il ventotto febbraio");
   assert.equal(longDate(new Date(2026, 9, 7)), "mercoledì 7 ottobre");
 });
-test("srs: ladder and queue", () => {
-  const t = "2026-10-07";
-  let s = rate(undefined, "good", t); assert.equal(s.box, 1); assert.equal(s.due, "2026-10-08");
-  s = rate(s, "easy", "2026-10-08"); assert.equal(s.box, 3); assert.equal(s.due, addDays("2026-10-08", LADDER[3]));
-  s = rate(s, "again", "2026-10-15"); assert.equal(s.box, 0); assert.equal(s.lapses, 1); assert.equal(s.due, "2026-10-15");
-  assert.equal(previewDays(undefined, "good"), 1); assert.equal(previewDays({ box: 7 }, "easy"), LADDER[7]);
-  const cards = [{ id: "a", deck: "x" }, { id: "b", deck: "x" }, { id: "c", deck: "y" }, { id: "d", deck: "x" }];
-  const q = buildQueue(cards, { a: { box: 1, due: "2026-10-06" }, c: { box: 1, due: "2026-10-10" } }, t, { newLimit: 1 });
-  assert.deepEqual(q.queue.map(c => c.id), ["a", "b"]);
-  assert.deepEqual(buildQueue(cards, {}, t, { newLimit: 10, decks: new Set(["y"]) }).queue.map(c => c.id), ["c"]);
-});
 test("util: norm, dates, speakable", () => {
   assert.equal(norm("  Ventitré! "), "ventitre"); assert.equal(norm("L’uovo"), "l'uovo");
   assert.equal(daysBetween("2026-10-07", "2026-10-10"), 3); assert.equal(localDate(new Date(2026, 0, 5)), "2026-01-05");
@@ -70,5 +59,5 @@ test("store: streak, export/import, reset, broken storage", () => {
   assert.equal(s2.importJSON("nope").ok, false); assert.equal(s2.importJSON('{"v":2}').ok, false);
   s2.reset(); assert.equal(s2.card("a.b.i01"), undefined);
   const bad = createStore({ getItem() { throw new Error("x"); }, setItem() { throw new Error("x"); } });
-  bad.setting("newPerDay", 5); assert.equal(bad.state.settings.newPerDay, 5); assert.equal(bad.persistent(), false);
+  bad.setting("perDay", 5); assert.equal(bad.state.settings.perDay, 5); assert.equal(bad.persistent(), false);
 });

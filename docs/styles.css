@@ -111,6 +111,14 @@ body.typing, body.session { --tabs-h: 0px; }
 
 .flash { font: 600 1.7rem/1.3 var(--font-head); color: hsl(var(--heading)); text-wrap: balance; overflow-wrap: anywhere; }
 .flash.answer { color: hsl(var(--warm)); }
+.places { display: grid; grid-template-columns: repeat(auto-fit, minmax(10px, 1fr)); gap: 4px; }
+.places i { display: block; height: 14px; border: 2px dotted hsl(var(--muted-foreground) / .45); border-radius: 3px; }
+.places i.review { border: 2px solid hsl(var(--sage)); }
+.places i.course { border: 2px solid hsl(var(--warm)); }
+.places i.log { border: 2px dashed hsl(var(--warm)); }
+.places i.done { border: 2px solid hsl(var(--sage)); background: hsl(var(--sage)); }
+.places i.now { box-shadow: 0 0 0 2px hsl(var(--heading)); }
+.done-mark { width: 64px; height: 64px; margin-inline: auto; display: grid; place-items: center; border: 3px solid hsl(var(--sage)); border-radius: 50%; color: hsl(var(--sage)); font-size: 2rem; }
 .progress { height: 6px; background: hsl(var(--secondary)); border-radius: 999px; overflow: hidden; }
 .progress > i { display: block; height: 100%; background: hsl(var(--sage)); }
 .stat { display: flex; flex-direction: column; } .stat b { font: 700 1.5rem/1.1 var(--font-head); color: hsl(var(--heading)); }

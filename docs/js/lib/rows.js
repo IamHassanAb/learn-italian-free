@@ -10,7 +10,7 @@
 
 export const KINDS = ["prefs", "cards", "daily", "gaps", "ratings", "drills"];
 export const TABLE = { prefs: "italiano_profiles", cards: "italiano_card_states", daily: "italiano_daily", gaps: "italiano_log_entries", ratings: "italiano_scenario_ratings", drills: "italiano_drill_stats" };
-export const PREF_KEYS = ["newPerDay", "direction", "decks"];     // study preferences that follow the learner; everything else in settings stays on the device
+export const PREF_KEYS = ["perDay", "direction", "decks"];     // study preferences that follow the learner; everything else in settings stays on the device
 const EPOCH = "1970-01-01T00:00:00.000Z";
 const PREFS_KEY = "prefs";
 

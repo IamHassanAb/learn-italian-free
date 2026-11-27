@@ -36,9 +36,9 @@ test("a deleted log line becomes a marker row with no text", () => {
 
 test("only study preferences are shared; voice, theme and translator stay on the device", () => {
   const s = fresh(); s.setting("rate", 0.7); s.setting("theme", "dark"); assert.equal(s.hasDirty(), false);
-  s.setting("newPerDay", 15);
+  s.setting("perDay", 15);
   const row = collectDirty(s.state).rows.italiano_profiles[0];
-  assert.deepEqual(Object.keys(row.prefs).sort(), ["decks", "direction", "newPerDay"]); assert.equal(row.prefs.newPerDay, 15);
+  assert.deepEqual(Object.keys(row.prefs).sort(), ["decks", "direction", "perDay"]); assert.equal(row.prefs.perDay, 15);
 });
 
 test("uploading clears only what was sent; a change made meanwhile stays", () => {
@@ -57,12 +57,12 @@ test("pulling rows from the cloud into an empty device", () => {
     daily: [{ day: "2026-10-18", blocks: ["read"], reviewed: 12, new_seen: 5, drills: 1, retells: 0, client_updated_at: "2026-10-18T20:00:00+00:00" }],
     ratings: [{ scenario_id: "scenario-bar", stars: 2, rated_on: "2026-10-16", client_updated_at: "2026-10-16T10:00:00+00:00" }],
     drills: [{ kind: "numbers", sessions: 3, correct: 25, total: 30, client_updated_at: "2026-10-16T10:00:00+00:00" }],
-    prefs: [{ prefs: { newPerDay: 20, direction: "it-en", decks: null }, client_updated_at: "2026-10-15T10:00:00+00:00" }],
+    prefs: [{ prefs: { perDay: 20, direction: "it-en", decks: null }, client_updated_at: "2026-10-15T10:00:00+00:00" }],
   };
   const { state, changed } = applyRows(s.state, remote);
   assert.equal(changed, true); assert.equal(state.cards["p1.a"].box, 3); assert.equal(state.gaps[0].it, "Ciao"); assert.equal(state.gaps[0].checked, true);
   assert.deepEqual(state.daily["2026-10-18"].blocks, { read: true }); assert.equal(state.ratings["scenario-bar"].stars, 2); assert.equal(state.drills.numbers.sessions, 3);
-  assert.equal(state.settings.newPerDay, 20); assert.equal(state.settings.direction, "it-en");
+  assert.equal(state.settings.perDay, 20); assert.equal(state.settings.direction, "it-en");
   assert.equal(hasDirty(state), false);                                // nothing to send back
   const again = applyRows(state, remote); assert.equal(again.changed, false);    // pulling the same rows twice changes nothing
 });
