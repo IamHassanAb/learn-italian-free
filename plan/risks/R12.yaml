@@ -1,0 +1,5 @@
+id: R12
+risk: Fewer reviews per card may mean more forgetting; a learned card may be lost for good
+affects: L01, L02
+mitigation: Learned cards stay in search and drills and can be brought back. If more than about one answer in four is
+  a miss after new cards are shown first, lengthen the path.

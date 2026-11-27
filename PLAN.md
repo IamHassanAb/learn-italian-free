@@ -10,7 +10,7 @@ The plan lives in small files under `plan/` (one per stage, task, decision and r
 Change one thing by editing one file: `plan/tasks/<id>.yaml`, `plan/decisions/<id>.yaml`, `plan/risks/<id>.yaml`.
 Rules: a task is size S or M only (split anything bigger); each has one change and a done_when check; ids are permanent.
 
-This page is the living summary: where we are, what is left and what comes next. Last updated 2026-10-28. The board is the source of truth for task status.
+This page is the living summary: where we are, what is left and what comes next. Last updated 2026-11-27. The board is the source of truth for task status.
 
 ## The goal (unchanged)
 
@@ -27,6 +27,12 @@ Everything is free, runs on a phone, and works offline. A day is 30 minutes: 10 
 ## Review against the goal (2026-10-22, still true)
 
 We have not dropped the goal, but the weight has drifted: a lot went into plumbing (sync, database tables, phone polish, install) and into vocabulary drills, and less into the content that came from the videos (pronunciation, formality, the speaking caution, the Italian home: stage M, 1 of 25 done) and into practice for Step 1 (cognates, task B19). Vocabulary and phrases are "chunks", which fits the method; rule drilling (the participle drill R04, the CILS mock exam R09, the grammar rows M02 to M10) should not lead. **Principle:** a new feature must serve one of the five steps; grammar is written when your own log shows you keep getting it wrong (T08).
+
+## Light daily load (stage L, 2026-11-27)
+
+Cards were piling up and a new card asked for words not yet shown. Now: **10 cards a day** (5 to 20 in Settings), a new card is **shown first** and asked from the next day, at most 4 new a day plus one place for your own log line, a short path (1, 4, 14, 45, 180 days, then learned), "I know it", a quiet "5 more", and no count of waiting cards anywhere. Background: `RESEARCH-review-and-rewards.md`, decisions D27 to D30.
+
+**Next in this order:** L03 and L04 (add a similar log line to the card you have), L05 and L06 (proverbs and the finish screen), HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
 
 ## Done since the last update
 

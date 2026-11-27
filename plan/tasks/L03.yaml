@@ -1,0 +1,15 @@
+id: L03
+stage: L
+title: Match a new log line to existing cards; skip identical course cards
+size: S
+status: todo
+depends_on:
+- L02
+change: 'A plain text matcher (no AI, no network) says whether a line is already a card or related to one. A new course
+  card whose identical twin was already met is skipped. Design: RESEARCH-review-and-rewards.md section 6.'
+done_when:
+- The sample lines in the design give the listed results, and a plural suggests its singular card
+- A line with a negation on one side only is never called the same
+touches:
+- app/js/lib/
+- app/tests/

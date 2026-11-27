@@ -1,0 +1,6 @@
+id: D29
+decision: A similar log line is attached to the existing card, never merged or rewritten without asking
+why: 2026-11-27. Keeps each card to one thing to recall, adds the situation as context, avoids a second near-identical
+  card, and needs no model or server. Course text is never changed.
+date: '2026-11-27'
+status: active

@@ -1,0 +1,12 @@
+id: D26
+decision: 'Habit first, features second: use cues the owner already has for two weeks before building reminders or
+  streak changes'
+why: >-
+  2026-11-15. The owner forgets to open the app because there is no fixed time. Habit research says a daily cue
+  and a tiny action matter most (Lally et al. 2010; Keller et al. 2021), and that intentions alone change behaviour
+  little (Webb and Sheeran 2006). Cues already exist (the bus to the university on weekdays, a daily prayer, a phone
+  alarm). Local scheduled reminders on an Android PWA are unreliable (Chrome dropped Notification Triggers) and real
+  push needs a server and a secret key, so push is a fallback (HAB08, HAB09). Badges and points are out: their
+  evidence is weak and the novelty fades.
+date: '2026-11-15'
+status: active

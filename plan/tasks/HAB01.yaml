@@ -1,0 +1,13 @@
+id: HAB01
+stage: HAB
+title: 'Owner: choose two cues and write the plans'
+size: S
+status: todo
+change: 'Write two if-then plans in progress/habit-log.md. Weekdays: "When I am on the bus to the university, I open
+  Italiano and review 5 cards." Other days: "After <one daily prayer you choose>, I open Italiano and review 5
+  cards." Set a recurring phone alarm for the bus cue; the prayer app''s own alert can be the other cue.'
+done_when:
+- Both plans are written at the top of progress/habit-log.md
+- A recurring weekday alarm is set on the phone
+touches:
+- progress/ (private, not in git)

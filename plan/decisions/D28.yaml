@@ -1,0 +1,7 @@
+id: D28
+decision: 10 cards a day, new cards shown before they are tested, a short path to learned, and no backlog number
+why: 2026-11-27. Only new cards were limited, so reviews piled up, and an English-to-Italian new card asked for words
+  never shown. Simulations and the review in RESEARCH-review-and-rewards.md support a daily limit, holding new cards
+  back and ordering by overdueness. Pace figures depend on how often and how well the learner answers.
+date: '2026-11-27'
+status: active

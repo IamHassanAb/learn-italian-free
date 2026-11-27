@@ -1,0 +1,15 @@
+id: HAB02
+stage: HAB
+title: 'Owner: run the two-week log (16 to 29 Nov), then decide'
+size: S
+status: todo
+depends_on:
+- HAB01
+change: Each evening add one line to progress/habit-log.md (did I follow the plan, minutes, which cue, what got in
+  the way). On 30 Nov read the log and use the table at the bottom of the file to decide which of HAB03 to HAB09 to
+  build, if any. Do not change the app during these two weeks.
+done_when:
+- 14 entries are filled in
+- A written decision says which barrier (if any) the app should fix
+touches:
+- progress/ (private, not in git)

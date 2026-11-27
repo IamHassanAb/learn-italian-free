@@ -1,0 +1,16 @@
+id: HAB03
+stage: HAB
+title: One-tap minimum session
+size: S
+status: todo
+depends_on:
+- HAB02
+change: 'Today shows a "Just 5 cards" button above the 30-minute plan. It opens Review limited to 5 cards (due cards
+  first). Finishing them counts the day, because the streak already counts 5 reviewed cards. Build only if the log
+  shows the full plan felt too long or too much to start.'
+done_when:
+- From opening the app to the first card is at most two taps
+- A test shows that 5 reviewed cards keep the streak
+touches:
+- app/js/views/today.js
+- app/js/views/review.js

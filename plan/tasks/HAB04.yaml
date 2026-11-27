@@ -1,0 +1,17 @@
+id: HAB04
+stage: HAB
+title: Forgiving streak
+size: S
+status: todo
+depends_on:
+- HAB02
+change: A single missed day no longer resets the streak; two missed days in a row do. Today shows when a rest day was
+  used. Evidence (Lally et al. 2010) says one missed day barely affects habit formation, while many misses do.
+  Build only if the log shows a miss made you stop.
+done_when:
+- A test shows the streak survives a one-day gap and resets after two
+- Today tells the user a rest day was used
+touches:
+- app/js/lib/store.js
+- app/js/views/today.js
+- app/tests/

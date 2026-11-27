@@ -1,0 +1,20 @@
+id: HAB08
+stage: HAB
+title: 'Push 1 of 2: let this phone subscribe to a daily reminder'
+size: S
+status: todo
+depends_on:
+- L02
+- S08
+change: 'Brought forward by decision D27: build it after the card screens.
+  The service worker handles a push event and shows one notification; a Settings switch asks permission, stores the
+  subscription in a new table in the owner''s own Supabase project, locked to its owner by row-level security, and
+  has an easy off switch.'
+done_when:
+- Turning the switch on stores one subscription row for this device
+- Turning it off removes the row
+- The reminder time can be changed in Settings
+touches:
+- app/sw.js
+- app/js/views/settings.js
+- supabase/schema.sql

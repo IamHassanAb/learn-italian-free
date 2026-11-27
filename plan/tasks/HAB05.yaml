@@ -1,0 +1,18 @@
+id: HAB05
+stage: HAB
+title: Add the cue to your calendar
+size: S
+status: todo
+depends_on:
+- HAB02
+change: 'Settings gets an "Add a daily reminder to my calendar" button. It downloads a recurring .ics event (weekdays
+  or every day, time chosen by the user) whose title is the user''s if-then plan and whose description holds the app
+  address. Nothing is sent anywhere. A PWA cannot reliably schedule its own reminders on Android, so the phone''s
+  calendar is the dependable cue.'
+done_when:
+- Opening the downloaded file in the phone calendar creates the recurring event
+- The feature makes no network request
+touches:
+- app/js/views/settings.js
+- app/js/lib/
+- app/tests/

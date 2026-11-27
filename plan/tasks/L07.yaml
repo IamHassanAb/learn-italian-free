@@ -1,0 +1,13 @@
+id: L07
+stage: L
+title: Set aside cards missed eight times
+size: S
+status: todo
+depends_on:
+- L02
+change: A card missed eight times stops taking daily places and is listed so it can be rewritten or brought back.
+done_when:
+- It no longer appears in the day
+- It can be restored
+touches:
+- app/js/

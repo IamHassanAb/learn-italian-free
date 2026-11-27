@@ -1,12 +1,16 @@
 id: T09
 stage: T
-title: Paste import
-size: S
+title: Paste and file import
+size: M
 status: todo
 depends_on:
 - T02
-change: 'Paste import: paste a Google Translate conversation or phrasebook text and pick the lines to log.'
+change: 'Import: paste Google Translate text, or choose a CSV / saved-phrases export, and pick which pairs to log.
+  Pairs already in the log are skipped. Imported lines become unchecked log lines, and so flashcards. The new-cards-
+  per-day setting already limits how many appear each day, so a big import does not flood Review. Owner motivation:
+  a large Google Translate history that is too slow to retype.'
 done_when:
 - Pasted two-line pairs become selectable entries
+- A CSV of 50 pairs imports in one step, duplicates are skipped, and the lines start unchecked
 touches:
 - app/

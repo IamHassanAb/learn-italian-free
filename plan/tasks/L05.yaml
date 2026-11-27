@@ -1,0 +1,12 @@
+id: L05
+stage: L
+title: Verified list of Italian proverbs
+size: S
+status: todo
+depends_on: []
+change: About thirty proverbs with meaning, each checked against a source and recorded in a ledger.
+done_when:
+- Every proverb has a source in the ledger
+- Lint passes
+touches:
+- content/

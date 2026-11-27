@@ -1,0 +1,17 @@
+id: L04
+stage: L
+title: Attach a log line to an existing card
+size: M
+status: todo
+depends_on:
+- L03
+change: On saving, offer to add the line and its situation to the matching card instead of making another card. The front
+  is unchanged; the back shows the attached lines in turn. I wanted to say and Corrected step the card back; They said
+  does not. Detach restores a separate card. One new column on the log table.
+done_when:
+- An attached line makes no new card and shows on the back
+- It syncs; old data is unchanged
+- A clear message appears if the new SQL has not been run
+touches:
+- supabase/schema.sql
+- app/js/

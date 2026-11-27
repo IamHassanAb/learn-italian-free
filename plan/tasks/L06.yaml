@@ -1,0 +1,16 @@
+id: L06
+stage: L
+title: 'Finish screen: true facts, a proverb, a small celebration'
+size: M
+status: todo
+depends_on:
+- L02
+- L05
+change: 'After the daily cards: a small animation, facts from the session, and one proverb with sound. No points and
+  no guilt messages.'
+done_when:
+- The facts match the session
+- Reduced motion is respected
+touches:
+- app/js/views/review.js
+- app/styles.css

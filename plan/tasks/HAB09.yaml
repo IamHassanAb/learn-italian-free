@@ -1,0 +1,16 @@
+id: HAB09
+stage: HAB
+title: 'Push 2 of 2: send one reminder a day from your Supabase project'
+size: S
+status: todo
+depends_on:
+- HAB08
+change: 'A Supabase Edge Function sends the notification with the Web Push protocol, and a daily schedule (pg_cron)
+  calls it every 15 minutes, sending at the time chosen in Settings (Italian time). The VAPID private key lives only in Supabase secrets, never in the repository or the website. At most one
+  reminder a day, and none on a day the user has already done the minimum session.'
+done_when:
+- A test reminder arrives on the phone with the app closed
+- No key or address appears in the repository
+touches:
+- supabase/
+- app/

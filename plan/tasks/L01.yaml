@@ -1,0 +1,19 @@
+id: L01
+stage: L
+title: 'Daily queue rule: 10 cards, a short path, new cards limited'
+size: S
+status: done
+depends_on: []
+change: One rule builds the day from the card states, so it is the same on every synced device. At most 10 different
+  cards a day. A card you keep getting right returns after 1, 4, 14, 45 and 180 days, then is learned. A miss steps back
+  two boxes and repeats once; a second miss waits until tomorrow. Waiting reviews are ordered by how overdue they are
+  for their wait. Up to 4 new cards a day when there is room, and one place for a new log line even when reviews are
+  waiting.
+done_when:
+- With 50 cards waiting the day holds 10
+- Cards answered on another device count towards today
+- A new log line is offered while reviews are waiting
+- Older saved cards keep their due dates
+touches:
+- app/js/lib/srs.js
+- app/tests/srs.test.mjs

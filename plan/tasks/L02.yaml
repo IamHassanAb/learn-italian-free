@@ -1,0 +1,21 @@
+id: L02
+stage: L
+title: 'Review screens: new card shown first, I know it, 5 more, no backlog number'
+size: M
+status: done
+depends_on:
+- L01
+change: A new card is shown with its meaning and sound (Got it, or I know it, with undo) and first tested the next day.
+  Today and Review show cards done out of the daily number and never how many are waiting. A finished day offers 5 more.
+  Learned cards can be brought back. A Practical preset picks the phrasebook, scenario, speaking and log decks. Settings
+  chooses 5, 10, 15 or 20 cards a day.
+done_when:
+- A new card is never asked for before it was shown
+- I know it uses no daily place and can be undone
+- No screen shows a count of waiting cards
+- Today and Review agree on the chosen decks
+- Checked at phone size in a browser
+touches:
+- app/js/views/
+- app/js/lib/store.js
+- app/js/lib/rows.js

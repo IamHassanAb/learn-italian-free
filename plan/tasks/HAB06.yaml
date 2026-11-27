@@ -1,0 +1,18 @@
+id: HAB06
+stage: HAB
+title: Show your plan and a "did it" tick on Today
+size: S
+status: todo
+depends_on:
+- HAB02
+change: 'Settings holds one editable line, "After ___, I review 5 cards". Today shows it with a Did it tick. The tick is
+  stored as a block id "plan" in the day''s blocks, which already sync, so no database change is needed (check in
+  app/js/lib/rows.js). Why: in a randomised trial the number of times a plan was actually carried out was the main
+  predictor of habit strength (Keller et al. 2021).'
+done_when:
+- The plan text is editable and shown on Today
+- The tick is saved for the day and survives a sync
+touches:
+- app/js/views/today.js
+- app/js/views/settings.js
+- app/tests/

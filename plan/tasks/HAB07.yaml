@@ -1,0 +1,14 @@
+id: HAB07
+stage: HAB
+title: 'Owner: export the Google Translate saved phrases for the import'
+size: S
+status: todo
+change: 'In Google Translate open the saved translations (the Saved / Phrasebook list) and look for an export option
+  (older guides say "Export to Google Sheets"; check it still exists). Save a CSV or copy the pairs as text into
+  progress/ (private, never committed). Note which of your history is only in the search history and cannot be
+  exported; we found no confirmation that Google Takeout includes it.'
+done_when:
+- A file or pasted text with at least 20 English and Italian pairs is in progress/
+- The owner has noted what could not be exported
+touches:
+- progress/ (private, not in git)
