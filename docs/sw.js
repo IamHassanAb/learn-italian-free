@@ -11,8 +11,10 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("italiano-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // The daily reminder. The push carries no data: the words are here. A push must always show a notification.
+// One tag, so reminders never pile up; renotify, so a new one still alerts when an old one is still unread
+// (without it the replacement is silent).
 self.addEventListener("push", (e) => {
-  e.waitUntil(self.registration.showNotification("Italiano ogni giorno", { body: "Today's cards are ready.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "italiano-daily", lang: "en" }));
+  e.waitUntil(self.registration.showNotification("Italiano ogni giorno", { body: "Today's cards are ready.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "italiano-daily", renotify: true, lang: "en" }));
 });
 // Tapping it opens today's cards, in the open app if there is one.
 self.addEventListener("notificationclick", (e) => {

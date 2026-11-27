@@ -2,10 +2,9 @@ id: HAB08
 stage: HAB
 title: 'Push 1 of 2: let this phone subscribe to a daily reminder'
 size: S
-status: doing
+status: done
 depends_on:
 - L02
-- S08
 change: 'Brought forward by decision D27: build it after the card screens.
   The service worker handles a push event and shows one notification; a Settings switch asks permission, stores the
   subscription in a new table in the owner''s own Supabase project, locked to its owner by row-level security, and
