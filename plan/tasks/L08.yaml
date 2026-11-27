@@ -2,7 +2,7 @@ id: L08
 stage: L
 title: Grow the proverb list in approved batches
 size: S
-status: todo
+status: done
 depends_on:
 - L05
 change: Add everyday proverbs from the Italian Wikiquote page, in batches the owner approves line by line. Nothing demeaning

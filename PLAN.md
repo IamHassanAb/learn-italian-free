@@ -34,9 +34,9 @@ Cards were piling up and a new card asked for words not yet shown. Now: **10 car
 
 **Similar lines (L03, L04):** saving a line first looks for the card it belongs to; a clear match asks before adding it to that card, a related card is offered afterwards, and identical course cards are met once. **Needs database version 4: run `supabase/schema.sql` again** (safe to run twice) before the app can sync.
 
-**Finish screen (L05, L06):** facts about the round, an Italian proverb with sound and "Another one", and a random proverb under More. Proverbs ship with the app (D31); more are added in approved batches (L08); quotes wait.
+**Finish screen (L05, L06):** facts about the round, an Italian proverb with sound and "Another one", and a random proverb under More. Proverbs ship with the app (D31); 82 are in after two approved batches (L08); quotes wait. The reminder is wanted at 21:00 on the Android phone (D32).
 
-**Next in this order:** L08 (more proverbs, in approved batches), HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
+**Next in this order:** HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
 
 ## Done since the last update
 

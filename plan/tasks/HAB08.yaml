@@ -13,7 +13,8 @@ change: 'Brought forward by decision D27: build it after the card screens.
 done_when:
 - Turning the switch on stores one subscription row for this device
 - Turning it off removes the row
-- The reminder time can be changed in Settings
+- The reminder time can be changed in Settings and starts at 21:00
+- Works on the Android phone (D32)
 touches:
 - app/sw.js
 - app/js/views/settings.js
