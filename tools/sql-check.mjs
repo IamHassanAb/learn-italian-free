@@ -104,7 +104,7 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     const g = one.addGap({ it: "Dov'è la farmacia?", en: "Where is the pharmacy?", ctx: "health", kind: "corrected", note: "I said 'Dove la farmacia'", tag: "step3-grammar.x", src: "translate", provider: "mymemory", checked: true });
     one.addOwnSentence(g.id, "Ieri ho chiesto dov'è la farmacia."); one.setOwnChecked(g.id, one.state.gaps.find((x) => x.id === g.id).mine[0].id, true);
     const gone = one.addGap({ it: "da cancellare", en: "to delete", src: "manual" }); one.removeGap(gone.id);
-    one.setting("newPerDay", 15); one.setting("decks", ["pb-banking"]);
+    one.setting("perDay", 15); one.setting("decks", ["pb-banking"]);
     const { rows } = collectDirty(one.state);
     for (const [table, list] of Object.entries(rows)) for (const r of list) {
       const cols = ["user_id", ...Object.keys(r)], vals = [A, ...Object.values(r).map((v) => (v && typeof v === "object" && (!Array.isArray(v) || (Object.keys(r).find((k) => r[k] === v) === "own_sentences")) ? JSON.stringify(v) : v))];
@@ -119,7 +119,7 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     assert.deepEqual(state.cards, one.state.cards); assert.deepEqual(state.ratings, one.state.ratings); assert.deepEqual(state.drills, one.state.drills);
     assert.deepEqual(state.daily, one.state.daily);
     assert.deepEqual(state.gaps.map((x) => ({ ...x, updated: undefined })), one.state.gaps.map((x) => ({ ...x, updated: undefined })));
-    assert.equal(state.settings.newPerDay, 15); assert.deepEqual(state.settings.decks, ["pb-banking"]);
+    assert.equal(state.settings.perDay, 15); assert.deepEqual(state.settings.decks, ["pb-banking"]);
     assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].text, "Ieri ho chiesto dov'è la farmacia."); assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].checked, true);
     assert.equal(state.gaps.some((x) => x.id === gone.id), false); assert.ok(state.gapsDeleted.includes(gone.id));
   });
