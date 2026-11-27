@@ -2,7 +2,7 @@ id: HAB09
 stage: HAB
 title: 'Push 2 of 2: send one reminder a day from your Supabase project'
 size: S
-status: todo
+status: doing
 depends_on:
 - HAB08
 change: 'A Supabase Edge Function sends the notification with the Web Push protocol, and a daily schedule (pg_cron)

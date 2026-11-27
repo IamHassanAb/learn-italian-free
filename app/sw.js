@@ -10,6 +10,19 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("italiano-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// The daily reminder. The push carries no data: the words are here. A push must always show a notification.
+self.addEventListener("push", (e) => {
+  e.waitUntil(self.registration.showNotification("Italiano ogni giorno", { body: "Today's cards are ready.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "italiano-daily", lang: "en" }));
+});
+// Tapping it opens today's cards, in the open app if there is one.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const target = new URL("./#/review", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.startsWith(self.registration.scope));
+    return open ? open.focus().then((c) => (c.navigate ? c.navigate(target) : c)) : self.clients.openWindow(target);
+  }));
+});
 // Network first (so updates arrive as soon as you are online), cache as the offline fallback.
 // Google Fonts are cached on first use.
 self.addEventListener("fetch", (e) => {

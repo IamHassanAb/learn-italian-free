@@ -1,0 +1,9 @@
+id: D33
+decision: The reminder is a push with no data, sent by one Edge Function that checks its callers itself; the schedule
+  runs every 15 minutes
+why: 2026-11-27. With no payload there is no message encryption and no third-party library, nothing personal passes through
+  the push service, and the signing is tested with Web Crypto. JWT verification is off because the new Supabase keys
+  are not tokens; the schedule uses its own secret and a test uses the signed-in user's token. Only known push-service
+  addresses are called.
+date: '2026-11-27'
+status: active

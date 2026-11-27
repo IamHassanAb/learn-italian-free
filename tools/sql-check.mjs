@@ -13,11 +13,11 @@ export const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222
 
 // What Supabase provides before our SQL runs: roles, auth.users and auth.uid().
 export const SUPABASE_STANDIN = `
-  create role anon nologin; create role authenticated nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth;
   create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema public, auth to anon, authenticated;
+  grant usage on schema public, auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;   -- like an old Supabase project: grants must be removed by our SQL
   insert into auth.users values ('${A}', 'a@example.com'), ('${B}', 'b@example.com');
@@ -35,9 +35,9 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
   const db = await freshDb();
 
   await step("schema.sql runs, and runs a second time without errors", async () => { await db.exec(sql("supabase/schema.sql")); await db.exec(sql("supabase/schema.sql")); });
-  await step("schema version is 4", async () => assert.equal((await asUser(db, A, () => db.query("select public.italiano_schema_version() v"))).rows[0].v, 4));
+  await step("schema version is 5", async () => assert.equal((await asUser(db, A, () => db.query("select public.italiano_schema_version() v"))).rows[0].v, 5));
   await step("anonymous users can read and write nothing", async () => {
-    for (const t of ["italiano_profiles", "italiano_card_states", "italiano_daily", "italiano_log_entries", "italiano_scenario_ratings", "italiano_drill_stats"])
+    for (const t of ["italiano_profiles", "italiano_card_states", "italiano_daily", "italiano_log_entries", "italiano_scenario_ratings", "italiano_drill_stats", "italiano_push_subscriptions"])
       await asUser(db, null, async () => rejects(db.query(`select * from public.${t}`), /permission denied/));
   });
   await step("RLS is on for every table", async () => {
@@ -156,6 +156,28 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     await asUser(db, A, async () => {
       await rejects(db.query(`insert into public.italiano_log_entries (user_id, id, italian, english, own_sentences) values ('${A}', 'm1', 'a', 'b', $1)`, [many]), /check constraint/);
       await rejects(db.query(`insert into public.italiano_log_entries (user_id, id, italian, english, own_sentences) values ('${A}', 'm2', 'a', 'b', '{"a":1}')`), /check constraint/);
+    });
+  });
+  await step("a phone's reminder row belongs to its owner, who can change and remove it", async () => {
+    const add = (uid, owner, endpoint, extra = "") => asUser(db, uid, () => db.query(`insert into public.italiano_push_subscriptions (user_id, endpoint${extra ? ", remind_at" : ""}) values ('${owner}', '${endpoint}'${extra})`));
+    await add(A, A, "https://fcm.googleapis.com/fcm/send/a"); await add(B, B, "https://fcm.googleapis.com/fcm/send/b");
+    await rejects(add(A, B, "https://fcm.googleapis.com/fcm/send/x"), /row-level security/);
+    await rejects(add(A, A, "http://not-secure.example"), /check constraint/);
+    await rejects(add(A, A, "https://fcm.googleapis.com/fcm/send/late", ", '25:00'"), /check constraint/);
+    assert.equal((await asUser(db, B, () => db.query("select * from public.italiano_push_subscriptions"))).rows.length, 1);
+    await asUser(db, B, () => db.query("delete from public.italiano_push_subscriptions"));
+    assert.equal((await db.query("select count(*)::int n from public.italiano_push_subscriptions")).rows[0].n, 1, "only their own row went");
+    await asUser(db, A, () => db.query("update public.italiano_push_subscriptions set remind_at = '08:15'"));
+  });
+  await step("the reminder function's server role can read what it needs, mark and forget, and nothing else", async () => {
+    const asServer = async (fn) => { await db.exec("set role service_role"); try { return await fn(); } finally { await db.exec("reset role"); } };
+    await asServer(async () => {
+      assert.equal((await db.query("select remind_at, timezone from public.italiano_push_subscriptions")).rows[0].remind_at, "08:15");
+      await db.query("select reviewed, drills, retells, blocks from public.italiano_daily");
+      await db.query("update public.italiano_push_subscriptions set last_sent_on = current_date");
+      await rejects(db.query("select * from public.italiano_log_entries"), /permission denied/);
+      await rejects(db.query("update public.italiano_daily set reviewed = 0"), /permission denied/);
+      await db.query("delete from public.italiano_push_subscriptions");
     });
   });
   await step("deleting a user removes all their data", async () => {

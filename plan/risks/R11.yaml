@@ -2,4 +2,4 @@ id: R11
 risk: Reminders on an Android PWA may be unreliable, ignored or annoying; the push key could leak
 affects: HAB08, HAB09
 mitigation: Phone alarm or calendar first (HAB01, HAB05). Push only if the log shows forgetting persists. One reminder
-  a day at most, with an easy off switch. The VAPID private key stays in Supabase secrets, never in the repository.
+  a day at most, with an easy off switch. The VAPID private key stays in Supabase secrets, never in the repository. The schedule is added only after a test notification has reached the phone.

@@ -2,7 +2,7 @@ id: HAB08
 stage: HAB
 title: 'Push 1 of 2: let this phone subscribe to a daily reminder'
 size: S
-status: todo
+status: doing
 depends_on:
 - L02
 - S08
@@ -19,3 +19,4 @@ touches:
 - app/sw.js
 - app/js/views/settings.js
 - supabase/schema.sql
+- app/js/lib/push.js

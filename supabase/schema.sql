@@ -1,4 +1,4 @@
--- Italiano ogni giorno: cloud sync schema (version 4: a log line can be attached to a card).
+-- Italiano ogni giorno: cloud sync schema (version 5: phones that want the daily reminder).
 -- Run this once in YOUR Supabase project: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- It is safe to run again: nothing is dropped or emptied.
 --
@@ -167,13 +167,36 @@ create policy "own rows: delete markers" on public.italiano_log_entries
   for delete to authenticated
   using ((select auth.uid()) = user_id and deleted_at is not null);
 
+-- ---------------------------------------------------------------- the daily reminder
+-- One row per phone that turned the reminder on. Not part of the sync: the app writes it, the reminder function reads it.
+create table if not exists public.italiano_push_subscriptions (
+  user_id           uuid not null references auth.users (id) on delete cascade,
+  endpoint          text not null check (endpoint like 'https://%' and char_length(endpoint) <= 1000),   -- the phone's push address
+  remind_at         text not null default '21:00' check (remind_at ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  timezone          text not null default 'Europe/Rome' check (char_length(timezone) between 1 and 64),
+  enabled           boolean not null default true,
+  last_sent_on      date,                                                      -- so at most one reminder goes out a day
+  updated_at        timestamptz not null default now(),
+  primary key (user_id, endpoint)
+);
+alter table public.italiano_push_subscriptions enable row level security;
+revoke all on public.italiano_push_subscriptions from anon;
+grant select, insert, update, delete on public.italiano_push_subscriptions to authenticated;
+drop policy if exists "own rows" on public.italiano_push_subscriptions;
+create policy "own rows" on public.italiano_push_subscriptions for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- The reminder function runs on the server: it reads these rows and today's activity, marks what it sent and forgets
+-- phones that unsubscribed.
+grant select, update, delete on public.italiano_push_subscriptions to service_role;
+grant select on public.italiano_daily to service_role;
+
 -- ---------------------------------------------------------------- helpers for the app
 create or replace function public.italiano_schema_version()
 returns int
 language sql
 stable
 set search_path = ''
-as $$ select 4 $$;
+as $$ select 5 $$;
 revoke all on function public.italiano_schema_version() from public, anon;
 grant execute on function public.italiano_schema_version() to authenticated;
 

@@ -3,6 +3,7 @@ import { h, toast, mount } from "../ui.js";
 import { localDate } from "../lib/util.js";
 import { validateConfig, saveDeviceConfig, clearDeviceConfig, makeSetupPayload } from "../lib/syncconfig.js";
 import { CAP, CAP_CHOICES, NEW_PER_DAY, LADDER } from "../lib/srs.js";
+import { reminderCard } from "./remindercard.js";
 
 export function settingsView(ctx) {
   const { store } = ctx, s = store.state.settings, root = h("div", { class: "stack" });
@@ -76,6 +77,7 @@ export function settingsView(ctx) {
         select("set-dir", "Flashcard direction", s.direction, [["en-it", "English → Italian (say it)"], ["it-en", "Italian → English"], ["mixed", "Mixed"]], v => store.setting("direction", v)),
         select("set-cloze", "Your logged sentences as fill-in-the-blank", s.cloze || "sometimes", [["sometimes", "Sometimes (about half the cards)"], ["always", "Always"], ["off", "Never"]], v => store.setting("cloze", v)),
         h("label", { class: "check" }, h("input", { type: "checkbox", id: "set-auto", checked: s.autoSpeak !== false, onChange: (e) => store.setting("autoSpeak", e.target.checked) }), "Play the Italian when I reveal a card")),
+      reminderCard(ctx),
       h("section", { class: "card stack" }, h("h2", null, "Voice"),
         voice ? [h("p", { class: "muted small" }, "An Italian voice is available on this device."),
           h("div", { class: "field" }, h("label", { for: "set-rate" }, `Speed: ${s.rate}`), h("input", { type: "range", id: "set-rate", min: "0.6", max: "1.1", step: "0.05", value: s.rate, onInput: (e) => { store.setting("rate", +e.target.value); e.target.previousSibling.textContent = `Speed: ${e.target.value}`; } })),

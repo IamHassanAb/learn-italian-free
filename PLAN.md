@@ -36,6 +36,8 @@ Cards were piling up and a new card asked for words not yet shown. Now: **10 car
 
 **Finish screen (L05, L06):** facts about the round, an Italian proverb with sound and "Another one", and a random proverb under More. Proverbs ship with the app (D31); 82 are in after two approved batches (L08); quotes wait. The reminder is wanted at 21:00 on the Android phone (D32).
 
+**Daily reminder (HAB08, HAB09):** built and tested with pretend services; **not yet proven on a real phone**. The owner sets it up with `supabase/REMINDER.md` (database version 5, three secrets, the function, a test, then the schedule).
+
 **Next in this order:** HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
 
 ## Done since the last update

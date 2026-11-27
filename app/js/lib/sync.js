@@ -47,6 +47,16 @@ export function createSync({ config, store, storage, fetchImpl = (...a) => fetch
     return method === "GET" || path.startsWith("rpc/") ? res.json() : null;
   }
 
+  // Any other signed-in call to the project (the reminder uses it). path starts at the project address.
+  async function request(method, path, body, extra = {}) {
+    const t = await token(); if (!t) throw Object.assign(new Error("Sign in to sync first."), { status: 401 });
+    const res = await fetchImpl(`${url}/${path}`, { method, headers: { ...headers(t), ...extra }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await res.text().catch(() => "");
+    let j = null; try { j = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
+    if (!res.ok) throw Object.assign(new Error((j && (j.message || j.error || j.msg)) || `Request failed (${res.status})`), { status: res.status, code: j && j.code });
+    return j;
+  }
+
   const SELECT = (kind, cursor) => `${TABLE[kind]}?select=*&order=updated_at.asc${cursor ? `&updated_at=gte.${encodeURIComponent(new Date(Date.parse(cursor) - OVERLAP_MS).toISOString())}` : ""}`;
 
   async function pull(cursors) {
@@ -139,7 +149,8 @@ export function createSync({ config, store, storage, fetchImpl = (...a) => fetch
       if (session) { try { await fetchImpl(`${url}/auth/v1/logout`, { method: "POST", headers: headers(session.access_token) }); } catch { /* best effort */ } }
       session = null; saveSession(); if (timer) { clearTimer(timer); timer = null; } emit("idle");
     },
-    syncNow, schedule,
+    syncNow, schedule, request,
+    userId: () => (session ? session.user_id : null),
   };
   return api;
 }

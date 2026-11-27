@@ -22,6 +22,7 @@ import { registerDrills } from "./lib/drills.js";
 import { buildTopicDrills, withArticle } from "./lib/vocabdrills.js";
 import { createInstall } from "./install.js";
 import { allCards } from "./lib/cards.js";
+import { createReminder } from "./lib/push.js";
 
 const TABS = [["today", "Today"], ["review", "Review"], ["translate", "Translate"], ["scenarios", "Role-play"], ["more", "More"]];
 const ROUTES = { today: todayView, review: reviewView, drills: drillsView, scenarios: scenariosView, library: libraryView, gaps: gapsView, settings: settingsView, retell: retellView, setup: setupView, translate: translateView, write: writeView, search: searchView, proverb: proverbView, more: moreView };
@@ -80,7 +81,7 @@ function buildCtx(content, sync, syncInfo) {
   };
   const hour = () => new Date().getHours();
   return {
-    content, store, speech, sync, install, translator: createTranslator({ win: window, storage, getSettings: () => store.state.settings }), syncConfig: syncInfo.config, syncSource: syncInfo.source, storage, resources: content.resources, cards, decks, applyTheme,
+    content, store, speech, sync, install, reminder: createReminder({ win: window, sync, store }), translator: createTranslator({ win: window, storage, getSettings: () => store.state.settings }), syncConfig: syncInfo.config, syncSource: syncInfo.source, storage, resources: content.resources, cards, decks, applyTheme,
     greeting: () => (hour() < 5 ? "Buonanotte" : hour() < 17 ? "Buongiorno" : "Buonasera"),
     refresh: () => render(),
   };
@@ -156,6 +157,7 @@ async function boot() {
   install.requestPersistence();
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+    ctx.reminder.refresh().catch(() => {});       // does nothing unless this phone's reminder is on
   }
 }
 boot();

@@ -168,6 +168,7 @@ hr { border: 0; border-top: 1px solid hsl(var(--border)); margin: 4px 0; width: 
 /* keep focused or scrolled-to controls clear of the fixed bottom tab bar */
 input, select, textarea, button, .btn, label { scroll-margin-block: 100px; }
 
+input[type=time] { font: inherit; font-size: 16px; color: inherit; min-height: 48px; width: 100%; max-width: 12rem; padding: 8px 12px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); }
 input[type=search] { width: 100%; font-size: 16px; min-height: 48px; padding: 8px 12px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: var(--radius); font-family: inherit; color: inherit; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: hsl(var(--foreground)); flex: none; margin-left: auto; }
 .top .muted + .iconbtn { margin-left: 0; }
