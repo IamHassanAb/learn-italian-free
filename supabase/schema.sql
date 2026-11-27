@@ -1,4 +1,4 @@
--- Italiano ogni giorno: cloud sync schema (version 3: log lines can carry the sentences you wrote with them).
+-- Italiano ogni giorno: cloud sync schema (version 4: a log line can be attached to a card).
 -- Run this once in YOUR Supabase project: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- It is safe to run again: nothing is dropped or emptied.
 --
@@ -65,6 +65,7 @@ create table if not exists public.italiano_log_entries (
   created_on        date not null default current_date,
   deleted_at        timestamptz,                                -- deleted lines stay as markers so every device learns of the delete
   own_sentences     jsonb not null default '[]'::jsonb,         -- [{id, text, at, checked}]: sentences you wrote with this line
+  attached_to       text check (char_length(attached_to) <= 200), -- the card this line was added to (then it makes no card of its own)
   client_updated_at timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
   primary key (user_id, id)
@@ -95,6 +96,11 @@ create table if not exists public.italiano_drill_stats (
 alter table public.italiano_log_entries add column if not exists own_sentences jsonb not null default '[]'::jsonb;
 alter table public.italiano_log_entries drop constraint if exists italiano_log_entries_own_sentences_check;
 alter table public.italiano_log_entries add constraint italiano_log_entries_own_sentences_check check (jsonb_typeof(own_sentences) = 'array' and jsonb_array_length(own_sentences) <= 20 and octet_length(own_sentences::text) < 20000);
+
+-- Projects that ran version 3 get this one the same way.
+alter table public.italiano_log_entries add column if not exists attached_to text;
+alter table public.italiano_log_entries drop constraint if exists italiano_log_entries_attached_to_check;
+alter table public.italiano_log_entries add constraint italiano_log_entries_attached_to_check check (char_length(attached_to) <= 200);
 
 -- ---------------------------------------------------------------- indexes
 -- The primary keys already start with user_id, which is what row level security filters on.
@@ -167,7 +173,7 @@ returns int
 language sql
 stable
 set search_path = ''
-as $$ select 3 $$;
+as $$ select 4 $$;
 revoke all on function public.italiano_schema_version() from public, anon;
 grant execute on function public.italiano_schema_version() to authenticated;
 

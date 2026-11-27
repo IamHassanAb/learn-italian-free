@@ -1,9 +1,11 @@
 import { h, inline, speakBtn, mount, toast } from "../ui.js";
 import { localDate, hashStr } from "../lib/util.js";
-import { buildQueue, moreQueue, replacement, tally, rate, previewDays, introduce, know, unknow, restore, isNew, isLearned, isPractical, chosenDecks, CAP } from "../lib/srs.js";
+import { buildQueue, moreQueue, replacement, tally, rate, previewDays, introduce, know, unknow, restore, isNew, isLearned, isPractical, chosenDecks, fromLog, CAP } from "../lib/srs.js";
 import { useCloze } from "../lib/cloze.js";
+import { metLine } from "../lib/cards.js";
+import { proverbCard } from "./proverb.js";
 
-const label = (d) => (d === null ? "learned" : d === 1 ? "1 day" : `${d} days`);
+const label = (d) => (d === null ? "learned" : d === 1 ? "1 day" : `${d} days`);          // number and unit stay on one line
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const LEARNED_SHOWN = 100;
 
@@ -25,7 +27,7 @@ export function reviewView(ctx) {
   function places(pending, now) {
     const states = store.state.cards, counted = (c) => { const s = states[c.id]; return s && s.last === today && s.reps > 0; };
     const used = tally(states, today).used, done = Math.max(0, used - pending.filter(counted).length);
-    const cells = Array(done).fill("done").concat(pending.map((c) => `${isNew(states[c.id]) ? (c.deck === "gaps" ? "log" : "course") : "review"}${now && c.id === now.id ? " now" : ""}`));
+    const cells = Array(done).fill("done").concat(pending.map((c) => `${isNew(states[c.id]) ? (fromLog(c) ? "log" : "course") : "review"}${now && c.id === now.id ? " now" : ""}`));
     while (cells.length < cap()) cells.push("");
     return h("div", { class: "places", role: "img", "aria-label": `${used} of ${cap()} cards today` }, cells.map((c) => h("i", { class: c })));
   }
@@ -66,7 +68,7 @@ export function reviewView(ctx) {
     return dir === "it-en" || (dir === "mixed" && hashStr(card.id + today) % 2 === 0);
   }
 
-  function start(queue, extra) { bodyClass(true); session = { queue: queue.slice(), extra, revealed: false, undo: null }; show(); }
+  function start(queue, extra) { bodyClass(true); session = { queue: queue.slice(), extra, revealed: false, undo: null, facts: { asked: 0, got: 0, back: 0, met: 0, learned: 0 } }; show(); }
 
   // "I know it" can be taken back from the very next screen.
   function undoLine() {
@@ -84,6 +86,12 @@ export function reviewView(ctx) {
     undoLine()];
   const own = (card) => (card.mine && card.mine.length ? h("p", { class: "muted" }, "Your sentence: ", h("em", null, card.mine[card.mine.length - 1].text), card.mine[card.mine.length - 1].checked ? " ✓" : "") : null);
 
+  // A line from your log that was added to this card: where you met it. Several take turns.
+  const met = (card, st) => {
+    const m = metLine(card, st); if (!m) return null;
+    return h("div", { class: "row met" }, h("span", { class: "muted" }, "You met it: ", h("em", null, m.it), m.ctx ? ` · ${m.ctx}` : ""), speakBtn(ctx, m.it));
+  };
+
   function show() {
     if (!session.queue.length) return finish();
     const card = session.queue[0], st = store.card(card.id);
@@ -92,7 +100,7 @@ export function reviewView(ctx) {
 
   // A new card is shown with its meaning first and asked for from the next day.
   function showNew(card, st) {
-    const got = () => { store.setCard(card.id, introduce(st, today)); store.addReviewed(today, 1, 1); done(); show(); };
+    const got = () => { store.setCard(card.id, introduce(st, today)); store.addReviewed(today, 1, 1); session.facts.met++; done(); show(); };
     const knowIt = () => {
       store.setCard(card.id, know(today)); done();
       const added = replacement(ctx.cards(), store.state.cards, today, new Set(session.queue.map((c) => c.id)), { decks: enabled() });
@@ -109,7 +117,7 @@ export function reviewView(ctx) {
         h("div", { class: "row" }, h("div", { class: "flash" }, inline(card.it)), speakBtn(ctx, card.it)),
         h("div", { class: "flash answer" }, inline(card.en)),
         card.example ? h("p", { class: "muted" }, "e.g. ", inline(card.example)) : null,
-        own(card)),
+        own(card), met(card, st)),
       h("div", { class: "actionbar" },
         h("button", { class: "btn secondary-action", type: "button", onClick: knowIt }, "I know it", h("span", { class: "kbd" }, "k")),
         h("button", { class: "btn primary primary-action", type: "button", onClick: got }, "Got it · back tomorrow", h("span", { class: "kbd" }, "space"))));
@@ -124,6 +132,9 @@ export function reviewView(ctx) {
     const reveal = () => { session.revealed = true; show(); if (cl || !itFirst) say(card.it); };
     const grade = (g) => {
       const next = rate(st, g, today); store.setCard(card.id, next); store.addReviewed(today, 1, 0); done();
+      const f = session.facts;
+      if (!secondTry) { f.asked++; if (g !== "again") { f.got++; if (st.lapses) f.back++; } }     // first answer today only
+      if (isLearned(next)) f.learned++;
       if (g === "again" && next.due <= today) session.queue.push(card);     // one more try at the end of this round
       show();
     };
@@ -136,7 +147,7 @@ export function reviewView(ctx) {
       cl ? h("section", { class: "card stack", "aria-live": "polite" },
         h("p", { class: "muted small" }, "Fill the blank"),
         h("div", { class: "row" }, h("div", { class: "flash cloze" }, cl.before, session.revealed ? h("span", { class: "answer" }, cl.answer) : h("span", { class: "blank", role: "img", "aria-label": "blank" }, "_____"), cl.after), session.revealed ? speakBtn(ctx, card.it) : null),
-        h("p", { class: "muted" }, card.en))
+        h("p", { class: "muted" }, card.en), session.revealed ? met(card, st) : null)
       : h("section", { class: "card stack", "aria-live": "polite" },
         h("p", { class: "muted small" }, itFirst ? "What does this mean?" : "Say it in Italian"),
         h("div", { class: "row" }, h("div", { class: "flash" }, inline(prompt)), itFirst ? speakBtn(ctx, card.it) : null),
@@ -144,7 +155,7 @@ export function reviewView(ctx) {
           h("hr"),
           h("div", { class: "row" }, h("div", { class: "flash answer" }, inline(answer)), itFirst ? null : speakBtn(ctx, card.it)),
           card.example ? h("p", { class: "muted" }, "e.g. ", inline(card.example)) : null,
-          own(card)] : null),
+          own(card), met(card, st)] : null),
       secondTry ? h("p", { class: "muted small" }, "Second try. If you miss it again, it returns tomorrow.") : null,
       // fixed bar at the bottom of the screen: within thumb reach, and the main button sits on the side of your hand (Settings)
       session.revealed
@@ -155,18 +166,31 @@ export function reviewView(ctx) {
         : h("div", { class: "actionbar" }, h("button", { class: "btn primary primary-action", type: "button", onClick: reveal }, "Show answer ", h("span", { class: "kbd" }, "space"))));
   }
 
+  // What really happened in this round, said plainly. Nothing is said about what went wrong.
+  function factLines() {
+    const f = session.facts;
+    return [f.got ? `You recalled ${f.got} of ${f.asked} on the first try.` : null,
+      f.back ? `Right first time today: ${plural(f.back, "card")} you have missed before.` : null,
+      f.met ? `You met ${plural(f.met, "new card")}.` : null,
+      f.learned ? `${plural(f.learned, "card")} moved to learned.` : null].filter(Boolean);
+  }
+
   function finish() {
-    document.onkeydown = null; bodyClass(false);
-    const q = dayQueue(), extra = extraQueue();
+    document.onkeydown = null; bodyClass(true);                      // the buttons sit in the bar at the bottom
+    const q = dayQueue(), extra = extraQueue(), facts = factLines();
+    // the proverb is chosen once per finished round, so undoing or repainting does not change it
+    session.proverb ||= proverbCard(ctx);
     mount(root,
       h("div", { class: "done-mark", "aria-hidden": "true" }, "✓"),
       h("div", null, h("p", { class: "eyebrow" }, "Review"), h("h1", null, session.extra ? "Extra round done" : q.queue.length ? "Round done" : "Done for today")),
       undoLine(),
-      h("section", { class: "card stack" }, h("p", null, q.used > q.cap ? `${q.used} cards today: your ${q.cap} and ${q.used - q.cap} extra.` : `${q.used} of ${q.cap} cards today.`), places([])),
-      h("div", { class: "row" },
-        h("a", { class: "btn primary", href: "#/today" }, "Done"),
-        q.queue.length ? h("button", { class: "btn", type: "button", onClick: () => start(q.queue, false) }, `Continue · ${plural(q.queue.length, "card")}`)
-          : extra.length ? h("button", { class: "btn ghost", type: "button", onClick: () => start(extra, true) }, "5 more") : null));
+      h("section", { class: "card stack" }, h("p", null, q.used > q.cap ? `${q.used} cards today: your ${q.cap} and ${q.used - q.cap} extra.` : `${q.used} of ${q.cap} cards today.`), places([]),
+        facts.length ? h("ul", { id: "facts" }, facts.map((x) => h("li", null, x))) : null),
+      session.proverb,
+      h("div", { class: "actionbar" },
+        q.queue.length ? h("button", { class: "btn secondary-action", type: "button", onClick: () => start(q.queue, false) }, `Continue · ${plural(q.queue.length, "card")}`)
+          : extra.length ? h("button", { class: "btn secondary-action", type: "button", onClick: () => start(extra, true) }, "5 more") : null,
+        h("a", { class: "btn primary primary-action", href: "#/today" }, "Done")));
   }
 
   setup();

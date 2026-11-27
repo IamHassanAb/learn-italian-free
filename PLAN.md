@@ -32,7 +32,11 @@ We have not dropped the goal, but the weight has drifted: a lot went into plumbi
 
 Cards were piling up and a new card asked for words not yet shown. Now: **10 cards a day** (5 to 20 in Settings), a new card is **shown first** and asked from the next day, at most 4 new a day plus one place for your own log line, a short path (1, 4, 14, 45, 180 days, then learned), "I know it", a quiet "5 more", and no count of waiting cards anywhere. Background: `RESEARCH-review-and-rewards.md`, decisions D27 to D30.
 
-**Next in this order:** L03 and L04 (add a similar log line to the card you have), L05 and L06 (proverbs and the finish screen), HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
+**Similar lines (L03, L04):** saving a line first looks for the card it belongs to; a clear match asks before adding it to that card, a related card is offered afterwards, and identical course cards are met once. **Needs database version 4: run `supabase/schema.sql` again** (safe to run twice) before the app can sync.
+
+**Finish screen (L05, L06):** facts about the round, an Italian proverb with sound and "Another one", and a random proverb under More. Proverbs ship with the app (D31); more are added in approved batches (L08); quotes wait.
+
+**Next in this order:** L08 (more proverbs, in approved batches), HAB04 (forgiving streak), L07 (set aside very hard cards), HAB08 and HAB09 (daily reminder). This replaces the order further down for card work.
 
 ## Done since the last update
 

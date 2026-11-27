@@ -1,5 +1,6 @@
 import { h, mount, toast, speakBtn } from "../ui.js";
 import { guessLang, googleTranslateLink } from "../lib/translate.js";
+import { logLine, SAVED } from "./logline.js";
 
 const SITUATIONS = ["café", "shop", "home", "university", "transport", "health", "friends", "other"];
 const DIRS = [["auto", "Auto"], ["en-it", "EN → IT"], ["it-en", "IT → EN"]];
@@ -56,8 +57,16 @@ export function translateView(ctx) {
   // One-tap save: Italian and English as translated, the situation you used last time, and "unchecked". Details can be added from the log later.
   function quickSave() {
     const c = current; if (!c) return;
-    store.addGap({ it: italianOf(c), en: englishOf(c), tag: null, ctx: store.state.settings.lastSituation || null, kind: c.to === "it" ? "wanted" : "heard", note: null, src: "translate", provider: c.provider, checked: false });
-    toast("Logged. It is now a flashcard, marked unchecked."); saving = false; form.replaceChildren(); input.value = ""; current = null; results.replaceChildren(); input.focus();
+    log({ it: italianOf(c), en: englishOf(c), tag: null, ctx: store.state.settings.lastSituation || null, kind: c.to === "it" ? "wanted" : "heard", note: null, src: "translate", provider: c.provider, checked: false });
+  }
+
+  // Save through the card check. Once the line is stored the box is cleared, ready for the next one.
+  function log(entry) {
+    saving = false;
+    logLine(ctx, entry, form, (panelShown) => {
+      input.value = ""; current = null; results.replaceChildren();
+      if (!panelShown) { toast(SAVED); input.focus(); }
+    });
   }
 
   function paintResult() {
@@ -96,8 +105,7 @@ export function translateView(ctx) {
     paintChips();
     const save = () => {
       if (!itBox.value.trim() || !enBox.value.trim()) { toast("The Italian and the English both need text."); return; }
-      store.addGap({ it: itBox.value.trim(), en: enBox.value.trim(), tag: tag.value || null, ctx: situation || null, kind: kind.value, note: note.value.trim() || null, src: "translate", provider: c.provider, checked: false });
-      toast("Logged. It is now a flashcard, marked unchecked."); saving = false; form.replaceChildren(); input.value = ""; current = null; results.replaceChildren(); input.focus();
+      log({ it: itBox.value.trim(), en: enBox.value.trim(), tag: tag.value || null, ctx: situation || null, kind: kind.value, note: note.value.trim() || null, src: "translate", provider: c.provider, checked: false });
     };
     form.replaceChildren(h("section", { class: "card stack" }, h("h2", null, "Save to the conversation log"),
       h("p", { class: "muted small" }, "Edit the Italian if a local gave you a better version. That is the one worth learning."),

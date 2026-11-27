@@ -119,6 +119,9 @@ body.typing, body.session { --tabs-h: 0px; }
 .places i.done { border: 2px solid hsl(var(--sage)); background: hsl(var(--sage)); }
 .places i.now { box-shadow: 0 0 0 2px hsl(var(--heading)); }
 .done-mark { width: 64px; height: 64px; margin-inline: auto; display: grid; place-items: center; border: 3px solid hsl(var(--sage)); border-radius: 50%; color: hsl(var(--sage)); font-size: 2rem; }
+.proverb-it { font: 600 1.3rem/1.35 var(--font-head); color: hsl(var(--heading)); margin: 0; flex: 1 1 12ch; text-wrap: balance; }
+.actionbar > a.btn { display: inline-flex; align-items: center; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) { .done-mark { animation: pop .5s ease-out; } @keyframes pop { from { transform: scale(.4); } 70% { transform: scale(1.12); } to { transform: scale(1); } } }
 .progress { height: 6px; background: hsl(var(--secondary)); border-radius: 999px; overflow: hidden; }
 .progress > i { display: block; height: 100%; background: hsl(var(--sage)); }
 .stat { display: flex; flex-direction: column; } .stat b { font: 700 1.5rem/1.1 var(--font-head); color: hsl(var(--heading)); }

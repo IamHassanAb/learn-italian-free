@@ -1,0 +1,69 @@
+id: basics-proverbs.list
+type: table
+title: Proverbs
+columns:
+- Italian
+- Meaning
+header: true
+speak_col: 0
+rows:
+- - Chi va piano va sano e va lontano.
+  - Go slowly, and you go safely and far.
+- - Sbagliando s'impara.
+  - You learn by making mistakes.
+- - Chi ben comincia è a metà dell'opera.
+  - Well begun is half done.
+- - Roma non fu fatta in un giorno.
+  - Rome wasn't built in a day.
+- - A goccia a goccia si scava la pietra.
+  - Drop by drop, even stone is hollowed out.
+- - Chi la dura la vince.
+  - Whoever sticks at it wins.
+- - Impara l'arte e mettila da parte.
+  - Learn a skill and keep it; one day it will be useful.
+- - Chi cerca, trova.
+  - Seek and you will find.
+- - Meglio tardi che mai.
+  - Better late than never.
+- - L'appetito vien mangiando.
+  - 'Appetite comes with eating: starting makes you want more.'
+- - Non si finisce mai di imparare.
+  - You never stop learning.
+- - Per imparare qualche cosa, non è mai troppo tardi.
+  - It is never too late to learn something.
+- - Chi non risica, non rosica.
+  - Nothing ventured, nothing gained.
+- - Tentar non nuoce.
+  - There is no harm in trying.
+- - Il mattino ha l'oro in bocca.
+  - The early morning is the best time (it has gold in its mouth).
+- - Chi semina raccoglie.
+  - You reap what you sow.
+- - La fortuna aiuta gli audaci.
+  - Fortune favours the bold.
+- - Tutto è bene quel che finisce bene.
+  - All's well that ends well.
+- - Non rimandare a domani quello che puoi fare oggi.
+  - Don't put off until tomorrow what you can do today.
+- - Aiutati che Dio t'aiuta.
+  - God helps those who help themselves.
+- - Finché c'è vita c'è speranza.
+  - While there's life, there's hope.
+- - Tanti pochi fanno un assai.
+  - Many littles make a lot.
+- - L'unione fa la forza.
+  - Unity is strength.
+- - Chi ha tempo non aspetti tempo.
+  - If you have time now, don't wait for later.
+- - Col tempo e con la paglia maturano le nespole.
+  - 'With time and straw the medlars ripen: patience pays.'
+- - La pazienza è la virtù dei forti.
+  - Patience is the virtue of the strong.
+- - Chi si contenta gode.
+  - Whoever is content enjoys life.
+- - La notte porta consiglio.
+  - 'Sleep on it: the night brings advice.'
+- - La speranza è l'ultima a morire.
+  - Hope is the last thing to die.
+- - Meglio poco che niente.
+  - A little is better than nothing.

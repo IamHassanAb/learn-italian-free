@@ -1,6 +1,6 @@
 # Cards, backlogs and rewards: review and proposal
 
-Written 2026-11-27. Status: **steps L01 and L02 (the card rule and screens) are built; the rest is a proposal.** Sections 1 and 2 describe the app before that change. Board: `python build/plan.py`.
+Written 2026-11-27. Status: **steps L01 to L04 (card rule, screens, matching and attaching) are built; the rest is a proposal.** Sections 1 and 2 describe the app before that change. Board: `python build/plan.py`.
 
 Question: how can daily review stay small (about 10 cards) without a growing pile, and what reward at the end makes a learner want to come back?
 

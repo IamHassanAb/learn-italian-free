@@ -1,0 +1,15 @@
+id: L08
+stage: L
+title: Grow the proverb list in approved batches
+size: S
+status: todo
+depends_on:
+- L05
+change: Add everyday proverbs from the Italian Wikiquote page, in batches the owner approves line by line. Nothing demeaning
+  about any group.
+done_when:
+- Each added proverb was approved and matches its source line
+- The ledger names the reference for each
+touches:
+- content/modules/basics-proverbs/
+- content/ledger/proverbs.yaml

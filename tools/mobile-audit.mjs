@@ -7,7 +7,7 @@ const BASE = process.argv[2] || "http://localhost:8765";
 const SHOTS = process.argv[3] || "";
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const DEVICES = [["Android 360x640", 360, 640, 3], ["iPhone SE 320x568", 320, 568, 2], ["iPhone 390x844", 390, 844, 3], ["Android 412x915", 412, 915, 2.6], ["landscape 844x390", 844, 390, 3]];
-const ROUTES = ["today", "review", "translate", "scenarios", "scenarios/scenario-bar", "more", "library", "library/pb-banking", "library/step3-grammar", "gaps", "settings", "retell", "drills", "search"];
+const ROUTES = ["today", "review", "translate", "scenarios", "scenarios/scenario-bar", "more", "library", "library/pb-banking", "library/step3-grammar", "gaps", "settings", "retell", "drills", "search", "proverb", "library/basics-proverbs"];
 const MAX_HEADER = 56;
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 

@@ -1,6 +1,7 @@
 import { h, inline, mount, toast, speakBtn } from "../ui.js";
 import { errorTopics, isMistake, NO_TOPIC, FLAG_AT } from "../lib/errors.js";
 import { readyForOwn } from "../lib/own.js";
+import { logLine } from "./logline.js";
 
 const KIND = { wanted: "I wanted to say", heard: "They said", corrected: "Corrected by a local" };
 
@@ -11,6 +12,7 @@ export function gapsView(ctx) {
   const grammar = ctx.content.modules["step3-grammar"];
   const topics = grammar ? grammar.parts.filter((p) => p.type === "lookup-row") : [];
   let filter = "all", topicFilter = null;      // topicFilter: a grammar topic id (or NO_TOPIC) chosen from "Repeated mistakes"
+  const match = h("div");                      // the question or follow-up from the card check; it survives repainting
 
   function paint() {
     const it = h("input", { type: "text", id: "gap-it", autocomplete: "off", autocapitalize: "none", spellcheck: "false" });
@@ -18,13 +20,12 @@ export function gapsView(ctx) {
     const tag = h("select", { id: "gap-tag" }, h("option", { value: "" }, "None"), topics.map((t) => h("option", { value: t.id }, t.when)));
     const add = () => {
       if (!it.value.trim() || !en.value.trim()) { toast("Add the Italian and what it means."); return; }
-      ctx.store.addGap({ it: it.value.trim(), en: en.value.trim(), tag: tag.value || null, src: "manual" });
-      toast("Added. It is now a flashcard."); paint();
+      logLine(ctx, { it: it.value.trim(), en: en.value.trim(), tag: tag.value || null, src: "manual" }, match, (panelShown) => { if (!panelShown) toast("Added. It is now a flashcard."); paint(); });
     };
     const all = ctx.store.state.gaps;
     const inTopic = (g) => !topicFilter || (isMistake(g) && (topicFilter === NO_TOPIC ? !topics.some((t) => t.id === g.tag) : g.tag === topicFilter));
     const gaps = all.filter((g) => inTopic(g) && (filter === "all" || (filter === "unchecked" ? g.src === "translate" && !g.checked : g.src !== "translate" || g.checked)));
-    const repeated = errorTopics(all, topics), ready = readyForOwn(all, ctx.store.state.cards).length;
+    const repeated = errorTopics(all, topics), ready = readyForOwn(all, ctx.store.state.cards).length, cards = ctx.cards();
     const unchecked = all.filter((g) => g.src === "translate" && !g.checked).length;
     const chipBtn = (v, label) => h("button", { class: "chip", type: "button", "aria-pressed": String(filter === v), onClick: () => { filter = v; paint(); } }, label);
 
@@ -45,13 +46,16 @@ export function gapsView(ctx) {
         h("div", { class: "field" }, h("label", { for: "gap-en" }, "What it means, or what went wrong"), en),
         topics.length ? h("div", { class: "field" }, h("label", { for: "gap-tag" }, "Grammar topic (optional)"), tag) : null,
         h("button", { class: "btn", type: "submit" }, "Add to flashcards")),
+      match,
       all.length ? h("div", { class: "row", role: "group", "aria-label": "Filter" }, chipBtn("all", `All (${all.length})`), chipBtn("unchecked", `Unchecked (${unchecked})`), chipBtn("checked", "Checked")) : null,
       gaps.length ? h("section", { class: "stack" }, gaps.map((g) => {
-        const t = topics.find((x) => x.id === g.tag), machine = g.src === "translate";
+        const t = topics.find((x) => x.id === g.tag), machine = g.src === "translate", host = g.to ? cards.find((c) => c.id === g.to) : null;
         return h("div", { class: "card stack" },
           h("div", { class: "row between" }, h("strong", null, g.it), h("button", { class: "btn ghost small", type: "button", "aria-label": `Delete ${g.it}`, onClick: () => { ctx.store.removeGap(g.id); paint(); } }, "Delete")),
           h("div", { class: "muted" }, g.en),
           g.note ? h("div", { class: "small" }, g.note) : null,
+          host ? h("div", { class: "row" }, h("span", { class: "small" }, "On the card: ", h("strong", null, host.it)),
+            h("button", { class: "btn ghost small", type: "button", "aria-label": `Make ${g.it} its own card`, onClick: () => { ctx.store.updateGap(g.id, { to: undefined }); match.replaceChildren(); toast("It is now a flashcard of its own."); paint(); } }, "Make it its own card")) : null,
           h("div", { class: "row" },
             g.ctx ? h("span", { class: "chip static" }, g.ctx) : null, g.kind ? h("span", { class: "chip static" }, KIND[g.kind] || g.kind) : null,
             machine ? h("span", { class: "chip static" }, g.checked ? "Checked ✓" : "Unchecked") : null, h("span", { class: "muted small" }, g.created)),
@@ -64,7 +68,7 @@ export function gapsView(ctx) {
             h("div", { class: "row between" }, h("span", null, s.text), speakBtn(ctx, s.text)),
             h("div", { class: "row" }, h("button", { class: "chip", type: "button", "aria-pressed": String(!!s.checked), onClick: () => { ctx.store.setOwnChecked(g.id, s.id, !s.checked); paint(); } }, s.checked ? "A local confirmed it ✓" : "Not checked yet"),
               h("button", { class: "btn ghost small", type: "button", "aria-label": `Delete your sentence: ${s.text}`, onClick: () => { ctx.store.removeOwnSentence(g.id, s.id); paint(); } }, "Delete"))))) : null,
-          h("a", { class: "btn ghost small", href: `#/write/${encodeURIComponent(g.id)}` }, g.mine && g.mine.length ? "Write another sentence" : "Write a sentence with this"));
+          host ? null : h("a", { class: "btn ghost small", href: `#/write/${encodeURIComponent(g.id)}` }, g.mine && g.mine.length ? "Write another sentence" : "Write a sentence with this"));
       })) : h("p", { class: "muted" }, all.length ? "Nothing in this filter." : "Nothing logged yet. Try the Translate screen next time you are talking to someone."));
   }
   paint();

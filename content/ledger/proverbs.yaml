@@ -1,0 +1,11 @@
+id: proverbs
+area: proverbs
+module: basics-proverbs
+claims:
+- claim: 'Wording of each proverb as listed on Italian Wikiquote, with the reference the page gives: Chi va piano va sano e va lontano. [Schwamenthal; Italian Wikipedia]; Sbagliando s''impara. [Zingarelli]; Chi ben comincia è a metà dell''opera. [Grisi]; Roma non fu fatta in un giorno. [Lapucci]; A goccia a goccia si scava la pietra. [cited on the page (from the Latin gutta cavat lapidem)]; Chi la dura la vince. [Zingarelli]; Impara l''arte e mettila da parte. [Zingarelli]; Chi cerca, trova. [Lapucci]; Meglio tardi che mai. [Zingarelli]; L''appetito vien mangiando. [Zingarelli]; Non si finisce mai di imparare. [Donato]; Per imparare qualche cosa, non è mai troppo tardi. [Donato]; Chi non risica, non rosica. [Zingarelli]; Tentar non nuoce. [Zingarelli]; Il mattino ha l''oro in bocca. [Schwamenthal]; Chi semina raccoglie. [Lapucci]; La fortuna aiuta gli audaci. [Lapucci]; Tutto è bene quel che finisce bene. [Zingarelli]; Non rimandare a domani quello che puoi fare oggi. [Zingarelli]; Aiutati
+    che Dio t''aiuta. [Schwamenthal]; Finché c''è vita c''è speranza. [Zingarelli]; Tanti pochi fanno un assai. [Schwamenthal]; L''unione fa la forza. [Zingarelli]; Chi ha tempo non aspetti tempo. [Zingarelli]; Col tempo e con la paglia maturano le nespole. [Lapucci]; La pazienza è la virtù dei forti. [Ferrini]; Chi si contenta gode. [Zingarelli]; La notte porta consiglio. [Zingarelli]; La speranza è l''ultima a morire. [Lapucci]; Meglio poco che niente. [Zingarelli]. ''Chi va piano...'' is the first sentence of a longer line on the page. The books cited by Wikiquote were not opened.'
+  source: https://it.wikiquote.org/wiki/Proverbi_italiani
+  verified: '2026-11-27'
+- claim: Meanings are the author's own plain translations; they were not each checked against a second source. English Wikiquote gives the same equivalents for a few (Meglio tardi che mai; Finché c'è vita c'è speranza; God helps those who help themselves). Worth a native-speaker read (task P01)
+  source: https://en.wikiquote.org/wiki/Italian_proverbs
+  verified: '2026-11-27'

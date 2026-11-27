@@ -4,6 +4,7 @@
 // it leaves the rotation. A miss steps back two boxes. Everything the day needs is read from the card states, so it is
 // the same on every synced device.
 import { addDays } from "./util.js";
+import { twinKey } from "./match.js";
 
 export const LADDER = [0, 1, 4, 14, 45, 180];
 export const TOP = LADDER.length - 1;
@@ -18,7 +19,6 @@ export const EXTRA_NEW = 2;                   // new cards an extra round brings
 export const isLearned = (s) => !!s && s.due === LEARNED_DUE;
 export const isNew = (s) => !s || (s.reps === 0 && !isLearned(s));
 export const isDue = (s, today) => !isNew(s) && s.due <= today;
-const isLog = (id) => id.startsWith("gap.");
 
 // A new card is shown with its answer first, and asked for from the next day.
 export const introduce = (state, today) => ({ lapses: 0, ...(state || {}), box: 1, due: addDays(today, LADDER[1]), reps: 1, last: today });
@@ -52,15 +52,23 @@ export function previewDays(state, grade) {
   return box === LEARNED_BOX ? null : LADDER[box];
 }
 
+// You could not say it in real life: the card comes back now, two boxes lower (a learned card returns too).
+// reps goes up so this change wins over the older copy on another device. A card never met needs nothing.
+export const stepBack = (state, today) => (isNew(state) ? null : { ...state, box: Math.max(0, state.box - 2), due: today, reps: (state.reps || 0) + 1 });
+
+const introducedOn = (s, today) => !!s && s.last === today && s.reps === 1 && s.due > today && !isLearned(s);
+// Cards that come from your log: your own lines, and course cards you attached a line to.
+export const fromLog = (c) => c.deck === "gaps" || !!c.met;
+
 // What has already happened today. A card answered today takes one of the day's places, however often it was answered.
 export function tally(states, today) {
-  let used = 0, introduced = 0, introducedLog = 0;
-  for (const [id, s] of Object.entries(states)) {
+  let used = 0, introduced = 0;
+  for (const s of Object.values(states)) {
     if (s.last !== today || s.reps === 0) continue;             // "I know it" (reps 0) takes no place
     used++;
-    if (s.reps === 1 && s.due > today && !isLearned(s)) { introduced++; if (isLog(id)) introducedLog++; }
+    if (introducedOn(s, today)) introduced++;
   }
-  return { used, introduced, introducedLog };
+  return { used, introduced };
 }
 
 const dayNumber = (d) => Date.parse(`${d}T00:00:00Z`) / 86400000;
@@ -71,13 +79,18 @@ export const urgency = (s, today) => (dayNumber(today) - dayNumber(s.due) + 1) /
 function candidates(cards, states, today, decks) {
   const pool = decks ? cards.filter((c) => decks.has(c.deck)) : cards;
   const repeat = [], waiting = [], logNew = [], courseNew = [];
+  // a course card written twice (in two decks) is only met once; your own log lines are never skipped
+  const met = new Set(cards.filter((c) => c.deck !== "gaps" && c.it && !isNew(states[c.id])).map((c) => twinKey(c.it)));
   for (const c of pool) {
     const s = states[c.id];
-    if (isNew(s)) (c.deck === "gaps" ? logNew : courseNew).push(c);
+    if (isNew(s)) {
+      if (fromLog(c)) logNew.push(c);
+      else { const k = c.it ? twinKey(c.it) : null; if (!k) courseNew.push(c); else if (!met.has(k)) { met.add(k); courseNew.push(c); } }
+    }
     else if (s.due <= today) (s.last === today ? repeat : waiting).push(c);        // repeat: missed earlier today, still to do
   }
   waiting.sort((a, b) => urgency(states[b.id], today) - urgency(states[a.id], today) || states[a.id].due.localeCompare(states[b.id].due));
-  logNew.reverse();                                             // the log lists newest first; the oldest unmet line goes first
+  logNew.reverse().sort((a, b) => (a.at || "").localeCompare(b.at || ""));       // the oldest unmet line goes first (the log lists newest first)
   return { repeat, waiting, logNew, courseNew };
 }
 
@@ -95,7 +108,8 @@ export function buildQueue(cards, states, today, { cap = CAP, newMax = NEW_PER_D
   const { repeat, waiting, logNew, courseNew } = candidates(cards, states, today, decks);
   const t = tally(states, today);
   const room = Math.max(0, cap - t.used), allow = Math.max(0, newMax - t.introduced);
-  const reserved = room > 0 && allow > 0 && !t.introducedLog && logNew.length ? 1 : 0;
+  const logMet = cards.some((c) => fromLog(c) && introducedOn(states[c.id], today));
+  const reserved = room > 0 && allow > 0 && !logMet && logNew.length ? 1 : 0;
   const reviews = waiting.slice(0, room - reserved);
   const fresh = [...logNew, ...courseNew].slice(0, Math.min(room - reviews.length, allow));
   return { reviews, fresh, queue: [...repeat, ...fresh, ...easiestLast(reviews, states)], used: t.used, cap };

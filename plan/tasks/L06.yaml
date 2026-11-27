@@ -2,7 +2,7 @@ id: L06
 stage: L
 title: 'Finish screen: true facts, a proverb, a small celebration'
 size: M
-status: todo
+status: done
 depends_on:
 - L02
 - L05

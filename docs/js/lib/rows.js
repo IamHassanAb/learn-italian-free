@@ -31,9 +31,9 @@ export function rowFor(kind, key, state, at) {
   if (kind === "gaps") {
     const g = state.gaps.find((x) => x.id === key);
     if (!g) {                                    // deleted here: send a marker, and wipe everything that was typed
-      return (state.gapsDeleted || []).includes(key) ? { id: key, italian: "-", english: "-", situation: null, kind: null, note: null, grammar_tag: null, source: "manual", provider: null, checked: false, deleted_at: at, own_sentences: [], ...cu } : null;
+      return (state.gapsDeleted || []).includes(key) ? { id: key, italian: "-", english: "-", situation: null, kind: null, note: null, grammar_tag: null, source: "manual", provider: null, checked: false, deleted_at: at, own_sentences: [], attached_to: null, ...cu } : null;
     }
-    return { id: g.id, italian: g.it, english: g.en, situation: g.ctx || null, kind: g.kind || null, note: g.note || null, grammar_tag: g.tag || null, source: g.src === "translate" ? "translate" : "manual", provider: g.provider || null, checked: !!g.checked, created_on: g.created, deleted_at: null, own_sentences: g.mine || [], ...cu };
+    return { id: g.id, italian: g.it, english: g.en, situation: g.ctx || null, kind: g.kind || null, note: g.note || null, grammar_tag: g.tag || null, source: g.src === "translate" ? "translate" : "manual", provider: g.provider || null, checked: !!g.checked, created_on: g.created, deleted_at: null, own_sentences: g.mine || [], attached_to: g.to || null, ...cu };
   }
   if (kind === "ratings") { const r = state.ratings[key]; return r && { scenario_id: key, stars: r.stars, rated_on: r.last || null, ...cu }; }
   if (kind === "drills") { const d = state.drills[key]; return d && { kind: key, sessions: d.sessions || 0, correct: d.correct || 0, total: d.total || 0, ...cu }; }
@@ -74,7 +74,7 @@ const fromRow = {
   gaps: (r) => {
     const g = { id: r.id, it: r.italian, en: r.english, created: r.created_on, updated: r.client_updated_at, src: r.source, checked: !!r.checked };
     if (Array.isArray(r.own_sentences) && r.own_sentences.length) g.mine = r.own_sentences;
-    if (r.situation) g.ctx = r.situation; if (r.kind) g.kind = r.kind; if (r.note) g.note = r.note; if (r.grammar_tag) g.tag = r.grammar_tag; if (r.provider) g.provider = r.provider;
+    if (r.attached_to) g.to = r.attached_to; if (r.situation) g.ctx = r.situation; if (r.kind) g.kind = r.kind; if (r.note) g.note = r.note; if (r.grammar_tag) g.tag = r.grammar_tag; if (r.provider) g.provider = r.provider;
     return g;
   },
 };

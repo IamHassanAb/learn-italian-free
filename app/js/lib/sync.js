@@ -9,7 +9,7 @@ const SESSION_KEY = "italiano-ogni-giorno:sync";
 const LEGACY_TABLE = "italiano_progress";
 const CONFLICT = { prefs: "user_id", cards: "user_id,card_id", daily: "user_id,day", gaps: "user_id,id", ratings: "user_id,scenario_id", drills: "user_id,kind" };
 const PAGE = 1000, BATCH = 200, OVERLAP_MS = 10_000;
-const MIN_SCHEMA = 3;                    // 3 added own_sentences on log lines
+const MIN_SCHEMA = 4;                    // 3 added own_sentences on log lines, 4 attached_to
 const UPGRADE_MSG = "This Supabase project needs the newest tables. Open the SQL editor, run supabase/schema.sql from the repository (it is safe to run again), then sync again.";
 
 export function createSync({ config, store, storage, fetchImpl = (...a) => fetch(...a), now = () => Date.now(), debounceMs = 4000, setTimer = setTimeout, clearTimer = clearTimeout }) {

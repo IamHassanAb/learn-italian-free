@@ -35,7 +35,7 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
   const db = await freshDb();
 
   await step("schema.sql runs, and runs a second time without errors", async () => { await db.exec(sql("supabase/schema.sql")); await db.exec(sql("supabase/schema.sql")); });
-  await step("schema version is 3", async () => assert.equal((await asUser(db, A, () => db.query("select public.italiano_schema_version() v"))).rows[0].v, 3));
+  await step("schema version is 4", async () => assert.equal((await asUser(db, A, () => db.query("select public.italiano_schema_version() v"))).rows[0].v, 4));
   await step("anonymous users can read and write nothing", async () => {
     for (const t of ["italiano_profiles", "italiano_card_states", "italiano_daily", "italiano_log_entries", "italiano_scenario_ratings", "italiano_drill_stats"])
       await asUser(db, null, async () => rejects(db.query(`select * from public.${t}`), /permission denied/));
@@ -103,6 +103,7 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     one.markBlock("2026-10-19", "read", true); one.markBlock("2026-10-19", "speak", true); one.addReviewed("2026-10-19", 7, 2); one.addDrill("2026-10-19", "numbers", 8, 10); one.setRating("scenario-bar", 3);
     const g = one.addGap({ it: "Dov'è la farmacia?", en: "Where is the pharmacy?", ctx: "health", kind: "corrected", note: "I said 'Dove la farmacia'", tag: "step3-grammar.x", src: "translate", provider: "mymemory", checked: true });
     one.addOwnSentence(g.id, "Ieri ho chiesto dov'è la farmacia."); one.setOwnChecked(g.id, one.state.gaps.find((x) => x.id === g.id).mine[0].id, true);
+    const on = one.addGap({ it: "Quanto costa il biglietto per Torino?", en: "How much is the ticket to Turin?", ctx: "transport", kind: "wanted", src: "translate", checked: false, to: "pb-transport.p1" });
     const gone = one.addGap({ it: "da cancellare", en: "to delete", src: "manual" }); one.removeGap(gone.id);
     one.setting("perDay", 15); one.setting("decks", ["pb-banking"]);
     const { rows } = collectDirty(one.state);
@@ -118,10 +119,13 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     const two = createStore(mem()); const { state } = applyRows(two.state, pulled);
     assert.deepEqual(state.cards, one.state.cards); assert.deepEqual(state.ratings, one.state.ratings); assert.deepEqual(state.drills, one.state.drills);
     assert.deepEqual(state.daily, one.state.daily);
-    assert.deepEqual(state.gaps.map((x) => ({ ...x, updated: undefined })), one.state.gaps.map((x) => ({ ...x, updated: undefined })));
+    // two lines made in the same millisecond can come back in either order, so compare them by id
+    const lines = (list) => list.map((x) => ({ ...x, updated: undefined })).sort((x, y) => x.id.localeCompare(y.id));
+    assert.deepEqual(lines(state.gaps), lines(one.state.gaps));
     assert.equal(state.settings.perDay, 15); assert.deepEqual(state.settings.decks, ["pb-banking"]);
     assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].text, "Ieri ho chiesto dov'è la farmacia."); assert.equal(state.gaps.find((x) => x.id === g.id).mine[0].checked, true);
     assert.equal(state.gaps.some((x) => x.id === gone.id), false); assert.ok(state.gapsDeleted.includes(gone.id));
+    assert.equal(state.gaps.find((x) => x.id === on.id).to, "pb-transport.p1"); assert.equal("to" in state.gaps.find((x) => x.id === g.id), false);
   });
   await step("deleting a line wipes the note, situation and your sentences from the cloud copy", async () => {
     const { rowFor } = await import(pathToFileURL(join(root, "app/js/lib/rows.js")).href);
@@ -138,6 +142,14 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
     await db.exec(sql("supabase/schema.sql"));
     assert.equal((await db.query("select count(*)::int n from information_schema.columns where table_name = 'italiano_log_entries' and column_name = 'own_sentences'")).rows[0].n, 1);
     assert.equal((await db.query("select count(*)::int n from public.italiano_log_entries")).rows[0].n, before);
+  });
+  await step("a project that ran version 3 gets the attached-card column the same way, and keeps its rows", async () => {
+    await db.exec("alter table public.italiano_log_entries drop constraint if exists italiano_log_entries_attached_to_check; alter table public.italiano_log_entries drop column attached_to");
+    const before = (await db.query("select count(*)::int n from public.italiano_log_entries")).rows[0].n;
+    await db.exec(sql("supabase/schema.sql"));
+    assert.equal((await db.query("select count(*)::int n from information_schema.columns where table_name = 'italiano_log_entries' and column_name = 'attached_to'")).rows[0].n, 1);
+    assert.equal((await db.query("select count(*)::int n from public.italiano_log_entries")).rows[0].n, before);
+    await asUser(db, A, () => rejects(db.query(`insert into public.italiano_log_entries (user_id, id, italian, english, attached_to) values ('${A}', 'long', 'a', 'b', $1)`, ["x".repeat(201)]), /check constraint/));
   });
   await step("own sentences must be a short list: too many, or not a list, are refused", async () => {
     const many = JSON.stringify(Array.from({ length: 21 }, (_, i) => ({ id: "s" + i, text: "x y" })));

@@ -1,0 +1,7 @@
+id: D31
+decision: Proverbs ship inside the app as an approved list, not queried live; famous quotes wait until proverbs have
+  proved useful
+why: 2026-11-27. A bundled list works offline, shows only checked lines and sends nothing anywhere; raw collections hold
+  lines demeaning to women and others. The owner will consider quotes if proverbs help learning and talking with Italians.
+date: '2026-11-27'
+status: active

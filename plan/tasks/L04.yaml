@@ -2,7 +2,7 @@ id: L04
 stage: L
 title: Attach a log line to an existing card
 size: M
-status: todo
+status: done
 depends_on:
 - L03
 change: On saving, offer to add the line and its situation to the matching card instead of making another card. The front

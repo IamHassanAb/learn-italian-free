@@ -2,7 +2,7 @@ id: L03
 stage: L
 title: Match a new log line to existing cards; skip identical course cards
 size: S
-status: todo
+status: done
 depends_on:
 - L02
 change: 'A plain text matcher (no AI, no network) says whether a line is already a card or related to one. A new course
