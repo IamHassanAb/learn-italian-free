@@ -37,11 +37,15 @@ Check it: open `https://<your-project>.supabase.co/functions/v1/reminder` in a b
 
 ## 6. Start the daily schedule
 
-Only after a test has arrived. Copy [`reminder-cron.sql`](reminder-cron.sql) into the SQL Editor, replace the two `<...>` values (your project address and the `CRON_SECRET` line from step 2) and run it. Do not save the filled-in copy.
+Only after a test has arrived. Copy [`reminder-cron.sql`](reminder-cron.sql) into the SQL Editor, replace the two `<...>` values (your project address, and what follows `CRON_SECRET=` from step 2) and run it. If a value is missing or has the wrong shape, it stops with an error and saves nothing. Do not save the filled-in copy.
 
 A quarter of an hour later, this should show status 200:
 
     select status_code, content, created from net._http_response order by created desc limit 5;
+
+## When is the next one?
+
+**Settings → Daily reminder** says what your project will do next: today at what time, already sent, skipped because you practised, or missed. It cannot say whether the phone displayed a notification.
 
 ## Stopping it
 
@@ -62,7 +66,9 @@ A quarter of an hour later, this should show status 200:
 ## Limits
 
 - The reminder looks at synced activity. If you practise without a connection and nothing has synced, it may still arrive.
+- It goes out on the quarter hour (:00, :15, :30, :45), so a 20:49 reminder arrives at about 21:00. The latest time you can choose is 23:45.
 - It is sent within two hours of your time; if the schedule did not run in that window, that day is skipped.
+- Once one has been sent, changing the time does not send another that day.
 - It goes to each phone that has it turned on. Turn it on on one phone.
 - A free Supabase project can be paused after a week of low activity, which stops reminders. Whether the schedule itself counts as activity is not confirmed.
 - Making new keys (step 2) means every phone must turn the reminder off and on again.

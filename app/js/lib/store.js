@@ -40,6 +40,7 @@ export function createStore(storage) {
       k.sessions += 1; k.correct += correct; k.total += total; touch("daily", d); touch("drills", kind); write();
     },
     // A day counts when any block is ticked, 5+ cards were reviewed, a drill was done or a story was retold.
+    activeOn: (d) => isActive(state.daily[d]),
     streak(today = localDate()) {
       let d = isActive(state.daily[today]) ? today : addDays(today, -1), n = 0;
       while (isActive(state.daily[d])) { n++; d = addDays(d, -1); }

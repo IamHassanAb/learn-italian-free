@@ -180,6 +180,23 @@ if (process.argv[1] && process.argv[1].endsWith("sql-check.mjs")) {
       await db.query("delete from public.italiano_push_subscriptions");
     });
   });
+  await step("the schedule file refuses unfilled or misshapen values, and saves good ones", async () => {
+    await db.exec(`create schema vault; create table vault.secrets (name text, secret text);
+      create function vault.create_secret(s text, n text) returns void language sql as $$ insert into vault.secrets values (n, s) $$;
+      create schema cron; create table cron.job (name text, schedule text);
+      create function cron.schedule(n text, s text, c text) returns void language sql as $$ insert into cron.job values (n, s) $$;
+      insert into vault.secrets values ('italiano_project_url', 'kept');`);
+    const file = sql("supabase/reminder-cron.sql").replace(/^create extension .*$/gm, "");      // pg_cron and pg_net exist only on the real server
+    const ADDRESS = "<your project address, like https://abcdefgh.supabase.co>", SECRET = "<the CRON_SECRET value from tools/vapid-keys.mjs>";
+    assert.ok(file.includes(`'${ADDRESS}'`) && file.includes(`'${SECRET}'`), "the committed file holds placeholders only");
+    const good = "https://abcdefghijklmnopqrst.supabase.co", key = "A1_b-".repeat(9).slice(0, 43);
+    for (const [address, secret] of [[ADDRESS, SECRET], [good, SECRET], [ADDRESS, key], ["https://abcdefgh.supabase.co", key], [good + "/", key], [" " + good, key], [good, "CRON_SECRET=" + key], [good, key + " "], [good, "short"]])
+      await rejects(db.exec(file.replace(ADDRESS, address).replace(SECRET, secret)), /Nothing was saved/);
+    assert.deepEqual((await db.query("select secret from vault.secrets")).rows.map((r) => r.secret), ["kept"]);
+    await db.exec(file.replace(ADDRESS, good).replace(SECRET, key));
+    assert.deepEqual((await db.query("select name, secret from vault.secrets order by name")).rows, [{ name: "italiano_cron_secret", secret: key }, { name: "italiano_project_url", secret: good }]);
+    assert.deepEqual((await db.query("select name, schedule from cron.job")).rows, [{ name: "italiano-reminder", schedule: "*/15 * * * *" }]);
+  });
   await step("deleting a user removes all their data", async () => {
     await db.exec(`delete from auth.users where id = '${B}'`);
     assert.equal((await db.query(`select count(*)::int n from public.italiano_log_entries where user_id = '${B}'`)).rows[0].n, 0);
